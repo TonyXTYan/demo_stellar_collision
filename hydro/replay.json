@@ -1,0 +1,28 @@
+{
+  "version": 1,
+  "n": 512,
+  "frames": 81,
+  "dt": 0.16,
+  "duration": 12.8,
+  "fields": [
+    "x",
+    "y",
+    "z",
+    "rho",
+    "u"
+  ],
+  "binary": "frames.bin",
+  "initialSeparation": 3.2,
+  "smoothingLength": 0.195,
+  "softening": 0.0936,
+  "particleMass": 0.00390625,
+  "solverStep": 0.008,
+  "gamma": 1.6666666666667,
+  "units": "G=M_star=R_nominal=1; time in sqrt(R_nominal^3/(G M_star))",
+  "case": "equal-mass bound head-on Newtonian gas stars",
+  "chunks": [
+    "frames.00.bin",
+    "frames.01.bin",
+    "frames.02.bin"
+  ]
+}

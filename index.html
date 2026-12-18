@@ -4,21 +4,29 @@
 <title>Stellar Collision | Light Cone Lab</title><link rel="stylesheet" href="./style.css"></head>
 <body><main>
 <header class="masthead"><span><i></i> LIGHT CONE LAB</span><span>COMPARATIVE VISUALISATION / 01</span></header>
-<section class="intro"><p class="eyebrow">Two clocks. Two views.</p><h1>Stellar Collision<span>.</span></h1>
-<p>Compare where matter is on a simulation slice with what an observer can actually see.</p></section>
+<section class="intro"><p class="eyebrow">A fluid encounter. Two diagnostics.</p><h1>Stellar Collision<span>.</span></h1>
+<p>Follow a numerical gas collision, from approach through contact. Compare where gas accumulates and where its internal energy rises.</p></section>
 <div class="tabs" aria-label="Physics model">
-<button data-model="sr" aria-pressed="true">01 <span>Stellar encounter</span></button>
-<button data-model="gr" aria-pressed="false">02 <span>Compact remnant</span></button></div>
+<button data-model="hydro" aria-pressed="true">01 <span>Gas collision</span></button>
+<button data-model="gr" aria-pressed="false">02 <span>Compact remnant</span></button>
+<button data-model="sr" aria-pressed="false">03 <span>Tracer toy</span></button></div>
 <section class="instrument" aria-label="Comparison viewer" aria-busy="true">
-<div class="instrument-head"><h2 id="model-label">Stellar encounter</h2><p id="status" role="status">Loading model…</p></div>
+<div class="instrument-head"><h2 id="model-label">Gas collision</h2><p id="status" role="status">Loading model…</p></div>
 <div class="panes">
 <figure><div class="sensor"><canvas id="slice" role="img" aria-label="Emitter positions at a common simulation time"></canvas></div>
-<figcaption><span class="tag"><i></i> A / COORDINATE SLICE</span><strong id="slice-label">Where matter is</strong><span>Positions sampled at one simulation time. Not a camera image.</span></figcaption></figure>
+<figcaption><span class="tag"><i></i> <span id="slice-tag">A / GAS COLUMN</span></span><strong id="slice-label">Projected mass density</strong><span id="slice-note">A line-of-sight sum of simulated gas.</span></figcaption></figure>
 <figure><div class="sensor"><canvas id="cone" role="img" aria-label="Apparent emitter positions on the observer's past light cone"></canvas></div>
-<figcaption><span class="tag"><i></i> B / PAST LIGHT CONE</span><strong id="cone-label">What light arrives</strong><span>Positions traced back to emission. Different paths start at different times.</span></figcaption></figure>
+<figcaption><span class="tag"><i></i> <span id="cone-tag">B / INTERNAL ENERGY</span></span><strong id="cone-label">Specific internal energy</strong><span id="cone-note">Mass-weighted gas energy at the same time. Not emitted light.</span></figcaption></figure>
 </div><div class="transport"><button id="play" aria-pressed="false" disabled>Play</button>
 <div class="timeline"><label for="time">Sequence progress</label><input id="time" type="range" min="0" max="1000" value="0" disabled></div>
 <div class="readout"><output id="progress" for="time">0%</output><span id="clock"></span></div></div>
+<div id="hydro-controls" class="hydro-controls" hidden>
+<div class="hydro-options">
+<label class="hydro-contrast">Display contrast <input id="hydro-contrast" type="range" min="0.5" max="2.5" step="0.1" value="1"><output id="hydro-contrast-value" for="hydro-contrast">1.0×</output></label>
+<label class="hydro-origins"><input id="hydro-sources" type="checkbox"> Tint gas by source</label>
+</div>
+<div class="hydro-legend"><span id="density-legend"><i></i> Faint → dense</span><span><i></i> Lower → higher internal energy</span><span id="hydro-frame"></span></div>
+</div>
 <form id="settings" class="settings" hidden>
 <div class="settings-head">
 <div><p class="eyebrow">Experiment controls</p><h3 id="settings-title">Model parameters</h3></div>

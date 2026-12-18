@@ -36,3 +36,17 @@ footer{border-top:1px solid var(--line);padding:14px 0 23px}
 .settings-actions span{color:var(--mute);font-size:.72rem}
 @media(max-width:665px){#parameter-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.settings-actions span{flex-basis:100%}}
 @media(max-width:350px){#parameter-fields{grid-template-columns:minmax(0,1fr)}}
+
+.hydro-controls{border-top:1px solid var(--line);margin-top:14px;padding-top:12px;color:var(--mute);font-size:.76rem}
+.hydro-options,.hydro-legend{display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px}
+.hydro-options label{display:inline-flex;align-items:center;gap:7px;min-height:32px;color:var(--bright)}
+.hydro-options input{accent-color:var(--accent);cursor:pointer}
+.hydro-contrast input{width:clamp(80px,16vw,160px)}
+.hydro-contrast output{color:var(--accent);font-size:.74rem}
+.hydro-origins input{width:17px;height:17px}
+.hydro-legend{margin-top:8px;font-size:.72rem}
+.hydro-legend i{border-radius:2px;background:linear-gradient(90deg,#233452,#ebfae5);height:7px;width:26px;box-shadow:none}
+.hydro-legend span:nth-child(2) i{background:linear-gradient(90deg,#341c6c,#ffd58d)}
+.hydro-legend .origins i{background:linear-gradient(90deg,#36daf5,#f59c4c)}
+#hydro-frame{font-family:ui-monospace,monospace;margin-left:auto}
+@media(max-width:665px){#hydro-frame{margin-left:0;flex-basis:100%}}

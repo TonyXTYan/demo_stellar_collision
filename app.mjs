@@ -6,8 +6,22 @@ const tabs=Array.from(document.querySelectorAll('[data-model]'));
 const useSRKit = new URLSearchParams(location.search).get('srkit') === '1';
 const settings=id('settings'), fields=id('parameter-fields'), settingsStatus=id('settings-status');
 const apply=id('apply'), reset=id('reset');
+const hydroControls=id('hydro-controls'), contrast=id('hydro-contrast'), sources=id('hydro-sources');
+const contrastValue=id('hydro-contrast-value'), densityLegend=id('density-legend'), hydroFrame=id('hydro-frame');
+const panes={
+  hydro:[
+    ['A / GAS COLUMN','Projected mass density','Smoothed line-of-sight sum of the gas, viewed perpendicular to the encounter plane.'],
+    ['B / INTERNAL ENERGY','Specific internal energy','Mass-weighted energy of the gas at the same time. Not emitted light.'],
+  ],
+  optics:[
+    ['A / COORDINATE SLICE','Where matter is','Positions sampled at one simulation time. Not a camera image.'],
+    ['B / PAST LIGHT CONE','What light arrives','Positions traced back to emission. Different paths start at different times.'],
+  ],
+};
 const models={
-  sr:{title:'Stellar encounter', module:()=>import('./sr/sr.mjs'),
+  hydro:{title:'Gas collision',module:()=>import('./hydro-view.mjs'),
+    limits:'A Newtonian fluid calculation with pressure and self-gravity. Playback reads saved particle snapshots, not a browser solver. There is no photon tracing, fusion, or prediction of emitted light.'},
+  sr:{title:'Tracer toy', module:()=>import('./sr/sr.mjs'),
     limits:'Pressureless Newtonian tidal tracers, not a fluid simulation. The observer view applies finite light-travel time; it does not simulate stellar gas pressure, shock heating or opacity.'},
   gr:{title:'Compact remnant', module:()=>import('./gr/gr.mjs'),
     limits:'An isolated Schwarzschild remnant control, not a dynamical merger. Emitter orbits and bent light paths illustrate strong-field propagation in a stationary spacetime.'},
@@ -26,14 +40,14 @@ async function loadModule(key){
   return moduleCache.get(key);
 }
 function schemaFor(module,key){
-  const raw=key==='sr'?(module.SR_PARAMETERS??module.srParameters):module.grParameters;
+  const raw=key==='sr'?(module.SR_PARAMETERS??module.srParameters):key==='gr'?module.grParameters:null;
   if(!raw)return [];
   return Array.isArray(raw)?raw:Object.entries(raw).map(([key,v])=>({key,...v}));
 }
 function defaultsFor(schema){return Object.fromEntries(schema.map(p=>[p.key,p.default??p.value]));}
 async function makeScene(module,key,values={}){
-  let next=key==='sr'?await module.makeSR(useSRKit?{...values,srkit:globalThis.SRKit}:values):await module.makeGR(values);
-  if(!next||!(Number.isFinite(next.duration)&&next.duration>0)||typeof next.frame!=='function')throw Error('Invalid model interface');
+  let next=key==='hydro'?await module.makeHydro():key==='sr'?await module.makeSR(useSRKit?{...values,srkit:globalThis.SRKit}:values):await module.makeGR(values);
+  if(!next||!(Number.isFinite(next.duration)&&next.duration>0)||typeof (key==='hydro'?next.paint:next.frame)!=='function')throw Error('Invalid model interface');
   if(key==='sr'&&useSRKit)next={...next,label:'Ordinary stars · SRKit WASM arrival cache'};
   return next;
 }
@@ -118,8 +132,16 @@ function draw(view,points){
 function render(){
   try{
     if(!state){for(const v of views)draw(v,[]);return false;}
-    draw(views[0],state.frame(time,false));draw(views[1],state.frame(time,true));
-    const p=time/state.duration;seek.value=Math.round(1000*p);progress.value=Math.round(100*p)+'%';clock.textContent=state.timeUnit?time.toFixed(1)+' '+state.timeUnit:'';seek.setAttribute('aria-valuetext',progress.value+(clock.textContent?', '+clock.textContent:''));
+    let visibleTime=time;
+    if(selected==='hydro'){
+      const frame=state.paint(time,views);
+      visibleTime=frame.time;
+      const percent=(100*frame.clipped/state.meta.n);
+      hydroFrame.textContent='Frame '+(frame.frame+1)+'/'+state.meta.frames+(frame.clipped?' · '+(percent<.1?'<0.1':percent.toFixed(1))+'% gas outside view':'');
+    }else{
+      draw(views[0],state.frame(time,false));draw(views[1],state.frame(time,true));
+    }
+    const p=time/state.duration;seek.value=Math.round(1000*p);progress.value=Math.round(100*p)+'%';clock.textContent=state.timeUnit?visibleTime.toFixed(selected==='hydro'?2:1)+' '+state.timeUnit:'';seek.setAttribute('aria-valuetext',progress.value+(clock.textContent?', '+clock.textContent:''));
     return true;
   }catch(error){console.error(error);status.textContent='Frame unavailable';run(false);return false;}
 }
@@ -163,10 +185,33 @@ function showSettings(entry){
   }
   syncActions();
 }
+function setCaptions(key,scene){
+  const [left,right]=key==='hydro'?panes.hydro:panes.optics;
+  id('slice-tag').textContent=left[0];id('cone-tag').textContent=right[0];
+  sliceLabel.textContent=scene?.sceneLabel||left[1];coneLabel.textContent=scene?.observedLabel||right[1];
+  id('slice-note').textContent=left[2];id('cone-note').textContent=right[2];
+  views[0].canvas.setAttribute('aria-label',left[1]);views[1].canvas.setAttribute('aria-label',right[1]);
+}
+function syncHydroControls(){
+  hydroControls.hidden=selected!=='hydro'||!state;
+  if(hydroControls.hidden)return;
+  contrast.value=state.viewState.contrast;sources.checked=state.viewState.sources;
+  contrastValue.value=state.viewState.contrast.toFixed(1)+'×';
+  densityLegend.classList.toggle('origins',state.viewState.sources);
+  densityLegend.replaceChildren(document.createElement('i'),document.createTextNode(state.viewState.sources?'Orange: star A · Blue: star B':'Faint → dense'));
+}
+contrast.addEventListener('input',()=>{
+  if(selected!=='hydro'||!state)return;
+  state.viewState.contrast=contrast.valueAsNumber;contrastValue.value=state.viewState.contrast.toFixed(1)+'×';render();
+});
+sources.addEventListener('change',()=>{
+  if(selected!=='hydro'||!state)return;
+  state.viewState.sources=sources.checked;syncHydroControls();render();
+});
 function showScene(key){
   const model=models[key];
   id('model-label').textContent=state.label||model.title;id('model-description').textContent=state.description||'';
-  sliceLabel.textContent=state.sceneLabel||'Where matter is';coneLabel.textContent=state.observedLabel||'What light arrives';
+  setCaptions(key,state);syncHydroControls();
   status.textContent='Model ready';seek.disabled=play.disabled=false;
   return render();
 }
@@ -174,7 +219,7 @@ async function select(key){
   const token=++generation,model=models[key],previous=sceneCache.get(selected);
   if(previous&&state)previous.fraction=time/state.duration;
   selected=key;run(false);state=null;seek.disabled=play.disabled=true;seek.value=0;progress.value='0%';clock.textContent='';
-  sliceLabel.textContent='Where matter is';coneLabel.textContent='What light arrives';
+  setCaptions(key);syncHydroControls();
   settings.hidden=true;fields.disabled=false;settingsMessage('');
   for(const tab of tabs)tab.setAttribute('aria-pressed',String(tab.dataset.model===key));
   id('model-label').textContent=model.title;id('limits').textContent=model.limits;id('model-description').textContent='';
@@ -229,4 +274,4 @@ for(const tab of tabs)tab.addEventListener('click',()=>{if(tab.dataset.model!==s
 play.addEventListener('click',()=>run(!playing));
 seek.addEventListener('input',()=>{run(false);if(state){time=Number(seek.value)*state.duration/1000;render();}});
 new ResizeObserver(()=>render()).observe(instrument);
-select('sr');
+select(useSRKit?'sr':'hydro');
