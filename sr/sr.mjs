@@ -47,7 +47,8 @@ export function makeSR(options = {}) {
     const offset = 2*masses[1-k]/(2*MASS)*sign;
     x[k] = -3.18*offset; y[k] = impact/2*offset; z[k] = 0.13*offset;
     u[k] = speed/2*offset; v[k] = -0.018*offset; w[k] = 0.015*offset;
-    styles[k] = {s:0.027,c:palette[k][4],a:0.93};
+    // Illustrative opaque surfaces, independent of the softened gravity scale.
+    styles[k] = {s:0.58*Math.cbrt(masses[k]/MASS)/SIZE,c:palette[k][4],a:1,surface:k?"amber":"blue"};
     for (let j=0;j<half;j++) {
       const i=2+k*half+j;
       const rr=.06+.82*rng()**1.65, phi=2*Math.PI*rng(), nz=2*rng()-1, nn=Math.sqrt(1-nz*nz);
@@ -60,7 +61,7 @@ export function makeSR(options = {}) {
       u[i]=u[k]+vc*(-sp*ct+nz*cp*st);
       v[i]=v[k]+vc*(cp*ct+nz*sp*st); w[i]=w[k]-vc*nn*st;
       const hot=Math.min(4, Math.floor((1-rr)/0.19));
-      styles[i]={s:(0.0024+0.005*rng()**4)*(1.18-0.24*rr),c:palette[k][hot],a:0.25+0.43*rng()*(1-0.52*rr)};
+      styles[i]={s:(0.0024+0.005*rng()**4)*(1.18-0.24*rr),c:palette[k][hot],a:0.10+0.29*rng()*(1-0.52*rr)};
     }
   }
   function kick(h) {
@@ -135,23 +136,26 @@ export function makeSR(options = {}) {
     const depth=(OY*py+OZ*pz)/D;
     const f=(D/(D-depth))/SIZE;
     const sx=px*f, sy=(OZ*py-OY*pz)*f/D;
-    if (!(depth<D) || Math.abs(sx)>1 || Math.abs(sy)>1) return null;
-    return {x:sx,y:sy,s:style.s*f*SIZE,c:style.c,a:style.a};
+    const margin=style.surface?style.s*f*SIZE:0;
+    if (!(depth<D) || Math.abs(sx)>1+margin || Math.abs(sy)>1+margin) return null;
+    return {x:sx,y:sy,s:style.s*f*SIZE,c:style.c,a:style.a,
+      ...(style.surface?{surface:style.surface,depth}:{})};
   }
   function frame(t,observed=false) {
     t=Math.max(0,Math.min(duration,t));
-    const out=[];
+    const out=[], discs=[];
     const k=(t-START)/H, j=Math.floor(k), frac=k-j;
-    // Two core marks drawn last over the envelopes.
+    // Draw opaque discs over the test particles and depth-sort the two discs.
     for(let ii=0;ii<n;ii++) {
       const i=(ii+2)%n;
       let l=3*(j*n+i), f=frac;
       if(observed) [l,f]=emit(t,i);
       const r=l+3*n, s=styles[i];
       const pt=project(mix(grid[l],grid[r],f),mix(grid[l+1],grid[r+1],f),mix(grid[l+2],grid[r+2],f),s);
-      if(pt) out.push(pt);
+      if(pt) (pt.surface?discs:out).push(pt);
     }
-    return out;
+    discs.sort((a,b)=>a.depth-b.depth);
+    return out.concat(discs);
   }
   /** Adapter for comparison with SRKit's exact segment and cone oracle. */
   function diagnostic(t,i) {
@@ -164,7 +168,7 @@ export function makeSR(options = {}) {
   }
   return {
     label:"Ordinary stars · SR optics",
-    description:"Pressureless tidal tracers around two softened Newtonian cores. The observer view samples each tracer on the past light cone; light speed is reduced for clarity. No shocks, gas pressure, or merger remnant.",
+    description:"Bright discs are illustrative stellar surfaces; the faint trails are pressureless tidal tracers. The observer view samples their past light cone at a reduced light speed. No shocks, gas pressure, or merger remnant.",
     duration,frame,diagnostic,parameters,
     stats:Object.freeze({arrivalBackend:srkit?'SRKit WASM coneBatch':'JS static-observer analytic',tracers,steps:NSTEP,cacheBytes:grid.byteLength+arrival.byteLength,maxSpeedOverC:maxSpeed/C,closestCoreDistance,minArrivalGap}),
   };

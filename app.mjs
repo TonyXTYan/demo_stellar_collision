@@ -63,16 +63,53 @@ function background(view,w,h){
   g.globalAlpha=1;g.strokeStyle='#9cc0e01b';g.beginPath();
   g.moveTo(w/2-6,h/2);g.lineTo(w/2+6,h/2);g.moveTo(w/2,h/2-6);g.lineTo(w/2,h/2+6);g.stroke();
 }
+// Cache two small procedural photospheres; playback only composites the sprites.
+// Inner pixels are opaque with limb darkening. The faint outer glow is illustrative.
+const stellarSprites=new Map();
+function stellarSprite(kind){
+  if(stellarSprites.has(kind))return stellarSprites.get(kind);
+  const canvas=document.createElement('canvas');
+  const n=160, r=55;
+  canvas.width=canvas.height=n;
+  const ctx=canvas.getContext('2d'), data=ctx.createImageData(n,n);
+  const warm=kind==='amber';
+  const rim=warm?[241,91,32]:[52,118,221];
+  const bright=warm?[255,242,202]:[224,246,255];
+  const haze=warm?[255,106,35]:[77,161,255];
+  for(let iy=0;iy<n;iy++)for(let ix=0;ix<n;ix++){
+    const x=(ix+.5-n/2)/r,y=(iy+.5-n/2)/r,rho=Math.hypot(x,y);
+    const mask=Math.max(0,Math.min(1,(1-rho)*r+.5));
+    const mu=Math.sqrt(Math.max(0,1-rho*rho));
+    const cells=.05*Math.sin(66*x+11*Math.sin(18*y))*Math.cos(61*y-7*Math.sin(17*x))
+      +.028*Math.sin(126*x+57*y)*Math.cos(101*y-82*x)
+      +.032*Math.sin(13*x+4*Math.cos(10*y))*Math.cos(17*y-5*x);
+    const hot=Math.max(.04,Math.min(1,.18+.82*mu+cells));
+    const glow=.30*Math.exp(-12*Math.max(0,rho-1))*Math.max(0,Math.min(1,(1.44-rho)*5));
+    const i=4*(iy*n+ix), a=mask+(1-mask)*glow;
+    if(!a)continue;
+    for(let c=0;c<3;c++){
+      const disc=rim[c]+(bright[c]-rim[c])*hot;
+      data.data[i+c]=(disc*mask+haze[c]*(1-mask)*glow)/a;
+    }
+    data.data[i+3]=255*a;
+  }
+  ctx.putImageData(data,0,0);
+  const result={canvas,ratio:n/(2*r)};stellarSprites.set(kind,result);return result;
+}
 function draw(view,points){
   const {canvas,ctx}=view,scale=Math.min(devicePixelRatio||1,2);
   const w=Math.max(1,Math.round(canvas.clientWidth*scale)),h=Math.max(1,Math.round(canvas.clientHeight*scale));
   if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
   background(view,w,h);ctx.drawImage(view.bg,0,0);
   const unit=Math.min(w,h)*.476;let color='';
-  for(const {x,y,s,c,a} of points){
+  for(const {x,y,s,c,a,surface} of points){
     if(!(a>0)||!(s>0)||!Number.isFinite(x+y+s))continue;
     const px=w/2+x*unit,py=h/2-y*unit,radius=Math.max(.55,s*unit);
     if(px<-radius||py<-radius||px>w+radius||py>h+radius)continue;
+    if(surface){
+      const sprite=stellarSprite(surface), size=radius*sprite.ratio;
+      ctx.globalAlpha=1;ctx.drawImage(sprite.canvas,px-size,py-size,2*size,2*size);continue;
+    }
     if(c!==color)ctx.fillStyle=color=c;
     ctx.globalAlpha=Math.min(a,1);ctx.beginPath();ctx.arc(px,py,radius,0,Math.PI*2);ctx.fill();
   }

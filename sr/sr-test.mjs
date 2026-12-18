@@ -9,6 +9,13 @@ if(bundle) {await import(resolve(bundle)); srkit=globalThis.SRKit??require(resol
 const s=makeSR();
 assert.ok(s.stats.closestCoreDistance<0.5);
 assert.ok(s.stats.maxSpeedOverC<1);
+const opening=s.frame(s.previewTime??4,false);
+const discs=opening.filter(p=>p.surface);
+assert.equal(discs.length,2);
+assert.deepEqual(new Set(discs.map(p=>p.surface)),new Set(["blue","amber"]));
+assert.ok(discs.every(p=>p.a===1&&p.s>.10));
+assert.deepEqual(opening.slice(-2),discs);
+assert.ok(discs[0].depth<=discs[1].depth);
 let residual=0, oracle=0, temporal=0;
 for(let j=0;j<=40;j++) {
   const t=s.duration*j/40;
@@ -16,7 +23,8 @@ for(let j=0;j<=40;j++) {
   assert.ok(coordinate.length>300 && observed.length>300);
   assert.notDeepEqual(coordinate,observed);
   for(const p of [...coordinate,...observed]) {
-    assert.ok(Math.abs(p.x)<=1 && Math.abs(p.y)<=1 && p.a>=0 && p.a<=1 && p.s>0);
+    const margin=p.surface?p.s:0;
+    assert.ok(Math.abs(p.x)<=1+margin && Math.abs(p.y)<=1+margin && p.a>=0 && p.a<=1 && p.s>0);
     assert.match(p.c,/^#[0-9a-f]{6}$/);
   }
   for(let i=0;i<=1201;i+=17) {
