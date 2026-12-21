@@ -1,0 +1,37 @@
+name: Tests
+
+on:
+  push:
+    branches: [main, 'claude/**']
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Build the SPH solver
+        run: g++ -O3 -fopenmp -std=c++17 -Wall -Wextra -Werror hydro/sph.cpp -o sph
+      - name: Hydro verification (Sod, Sedov, Lane-Emden polytrope)
+        run: python3 -I tests/hydro_checks.py ./sph "$RUNNER_TEMP/checks" --quick
+      - name: Shipped replays (format, sizes, conservation)
+        run: python3 -I tests/check_replays.py hydro
+      - name: Optics, light-travel time (SRKit oracle) and photosphere
+        run: SRKIT_BUNDLE=sr/vendor/srkit-0.3.0.js node hydro/optics.test.mjs
+      - name: Replay decoding of the shipped data, and the viewer without WebGL
+        run: node hydro/replay.test.mjs && node tests/viewer-smoke.mjs
+      - name: GR control (SciPy and GRKit oracles)
+        run: node gr/gr.test.mjs
+      - name: Tracer toy (SRKit oracle)
+        run: SRKIT_BUNDLE=sr/vendor/srkit-0.3.0.js node sr/sr-test.mjs && node sr/sr-controls-test.mjs && node metric/null-ray.test.mjs
+      - name: Static site stages
+        run: sh build.sh && test -f dist/hydro/scenarios.json
