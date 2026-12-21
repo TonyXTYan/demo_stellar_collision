@@ -40,6 +40,7 @@ footer{border-top:1px solid var(--line);padding:14px 0 23px}
 .hydro-controls{border-top:1px solid var(--line);margin-top:14px;padding-top:12px;color:var(--mute);font-size:.76rem;display:grid;gap:10px}
 .hydro-controls[hidden]{display:none}
 .hydro-bars{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,2vw,24px)}
+.hydro-controls canvas{position:static;inset:auto}
 .hydro-bars canvas{width:100%;height:46px;display:block}
 .hydro-scenarios{display:flex;flex-wrap:wrap;gap:8px}
 .hydro-scenarios button{min-height:34px}

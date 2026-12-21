@@ -164,7 +164,7 @@ export async function makeHydro() {
     const R = rightOptions();
     let teff = null, ph = null;
     if (viewState.right === 'photosphere') {
-      ph = photosphere(p, view, phOpts(r, extent, 160));
+      ph = photosphere(p, view, phOpts(r, extent, 224));
       teff = new Float32Array(ph.side * ph.side);
       for (let iy = 0; iy < ph.side; iy++) for (let ix = 0; ix < ph.side; ix++) {
         const T = ph.teff[iy * ph.side + ix];
