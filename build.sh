@@ -13,3 +13,6 @@ for dir in hydro/data/*/; do
   mkdir -p "dist/hydro/data/$key"
   cp "$dir"replay.json "$dir"static.bin.gz "$dir"frames-*.bin.gz "dist/hydro/data/$key/"
 done
+# Bust browser caches (GitHub Pages serves max-age=600) for the entry stylesheet and script.
+v=$(git rev-parse --short HEAD 2>/dev/null || date +%s)
+sed -i "s|\./style\.css\"|./style.css?v=$v\"|; s|\./app\.mjs\"|./app.mjs?v=$v\"|" dist/index.html

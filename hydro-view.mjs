@@ -264,14 +264,18 @@ export async function makeHydro() {
     const c = setupCanvas(canvas);
     if (!c || !curve) return;
     const {ctx, w, h, dpr} = c, pad = 44 * dpr, L = Array.from(curve.L.subarray(0, curve.done)).filter(x => x > 0);
-    ctx.fillStyle = '#7f93ad';
-    ctx.fillText('Photosphere estimate: isotropic-equivalent luminosity, ' + VIEWS[viewState.view].label.split(' (')[0].toLowerCase() + ' view' + (viewState.light ? ', light-travel time on' : '') +
+    ctx.fillStyle = '#7f93ad'; ctx.textBaseline = 'top';
+    ctx.fillText('Photosphere estimate: isotropic-equivalent luminosity (set by the hottest resolved surface gas), ' + VIEWS[viewState.view].label.split(' (')[0].toLowerCase() + ' view' + (viewState.light ? ', light-travel time on' : '') +
       (curve.done < curve.ts.length ? ' · computing ' + Math.round(100 * curve.done / curve.ts.length) + '%' : ''), pad, 6 * dpr);
     if (L.length < 2) return;
     const lo = Math.floor(Math.log10(Math.min(...L)) * 2) / 2, hi = Math.ceil(Math.log10(Math.max(...L)) * 2) / 2 + 0.01;
-    const X = t => pad + (w - 1.4 * pad) * t / replay.duration, Y = l => h - 20 * dpr - (h - 46 * dpr) * (Math.log10(l) - lo) / (hi - lo);
+    const X = t => pad + (w - 1.4 * pad) * t / replay.duration, Y = l => h - 22 * dpr - (h - 52 * dpr) * (Math.log10(l) - lo) / (hi - lo);
     ctx.strokeStyle = '#22324a'; ctx.lineWidth = 1;
-    for (let e = Math.ceil(lo); e <= hi; e++) { ctx.beginPath(); ctx.moveTo(pad, Y(10 ** e)); ctx.lineTo(w - pad * .4, Y(10 ** e)); ctx.stroke(); ctx.fillText(pow10(e) + ' L☉', 2 * dpr, Y(10 ** e) - 6 * dpr); }
+    const step = Math.max(1, Math.ceil((hi - lo) / Math.max(1, (h / dpr - 46) / 22)));
+    for (let e = Math.ceil(lo); e <= hi; e++) {
+      ctx.beginPath(); ctx.moveTo(pad, Y(10 ** e)); ctx.lineTo(w - pad * .4, Y(10 ** e)); ctx.stroke();
+      if ((e - Math.ceil(lo)) % step === 0) ctx.fillText(pow10(e) + ' L☉', 2 * dpr, Y(10 ** e) - 6 * dpr);
+    }
     ctx.fillText('0', pad, h - 15 * dpr); ctx.textAlign = 'right'; ctx.fillText(replay.duration.toFixed(1) + ' t_dyn', w - pad * .4, h - 15 * dpr); ctx.textAlign = 'left';
     ctx.strokeStyle = '#f2b36a'; ctx.lineWidth = 1.5 * dpr; ctx.beginPath();
     let pen = false;
