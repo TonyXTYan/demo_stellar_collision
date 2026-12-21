@@ -1,4 +1,5 @@
-{"default":"offaxis","scenarios":[
+{"default":"headon","scenarios":[
+ {"key":"headon","title":"Head-on","dir":"data/headon"},
  {"key":"offaxis","title":"Grazing, equal","dir":"data/offaxis"},
  {"key":"unequal","title":"n = 3 meets n = 1.5","dir":"data/unequal"}
 ]}

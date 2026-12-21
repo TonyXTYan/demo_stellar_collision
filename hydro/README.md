@@ -40,7 +40,27 @@ r₉₀ and the peak density by less than 0.4 %.
 
 ## Shipped encounters
 
-SCENARIO_TABLE
+| Encounter | Particles | Orbit | Steps, energy error | Outcome (bound gas: kinetic + potential < 0) |
+|---|---|---|---|---|
+| Head-on | 2 × 40 000, n = 1.5 | 3.2 R apart, closing at 0.6 √(GM/R), to t = 12.8 | 3 287, 1.3 × 10⁻⁴ | one non-rotating remnant; 3.1 % unbound, mostly along the collision axis; inner 10 % of the mass half from each star, drawn from their own cores (mean initial m(r)/M 0.09, as for no mixing) |
+| Grazing, equal | 2 × 20 000, n = 1.5 | parabolic, periastron 0.5 R, to t = 40 | 6 216, 6.8 × 10⁻⁵ | first pass at t ≈ 3 leaves them bound and swollen; merge at t ≈ 13; 2.3 % unbound; outer equator rotates at ~0.8 of the Keplerian rate; inner 10 % half from each star but with mean initial m(r)/M 0.29 (core and mantle shuffled) |
+| n = 3 meets n = 1.5 | 20 000 (M = R = 1, n = 3) + 12 000 (0.6 M, 0.6 R, n = 1.5) | parabolic, periastron 0.4 R, stopped at t = 20 (planned 40) once merged | 7 641, 1.3 × 10⁻⁴ | small star torn up on its second approach (t ≈ 6–8); 1.1 % unbound, almost all from the n = 3 star; inner 10 % entirely the n = 3 core (low-entropy gas stays at the centre); outer equator ~0.8 Keplerian |
+
+Linear-momentum error (tree gravity is not exactly antisymmetric) stays below 3 × 10⁻⁴ in all runs; the
+initial momentum is zero. Remnant numbers come from `tools/remnant.py` on the final full checkpoint.
+
+Head-on convergence (same set-up at three resolutions; diagnostics at t = 12.8):
+
+| Particles per star | 4 000 | 10 000 | 40 000 |
+|---|---|---|---|
+| Unbound fraction | 2.1 % | 2.7 % | 3.1 % |
+| Remnant r₉₀ | 1.82 | 1.79 | 1.89 |
+| Remnant central density (top 1 %) | 1.60 | 1.72 | 1.87 |
+
+The ejecta mass rises with resolution and is not converged: the thin outer layers that are thrown off are
+resolved by only a few hundred particles. r₉₀ changes because the remnant is still pulsating and t = 12.8
+catches it at different phases. Treat ejecta masses as good to a factor of about 1.5, the qualitative outcome
+(merger, ejecta direction, where each star's gas ends up) as robust.
 
 ## Replay format (version 2)
 
