@@ -6,12 +6,11 @@ const tabs=Array.from(document.querySelectorAll('[data-model]'));
 const useSRKit = new URLSearchParams(location.search).get('srkit') === '1';
 const settings=id('settings'), fields=id('parameter-fields'), settingsStatus=id('settings-status');
 const apply=id('apply'), reset=id('reset');
-const hydroControls=id('hydro-controls'), contrast=id('hydro-contrast'), sources=id('hydro-sources');
-const contrastValue=id('hydro-contrast-value'), densityLegend=id('density-legend'), hydroFrame=id('hydro-frame');
+const hydroControls=id('hydro-controls'), hydroFrame=id('hydro-frame');
 const panes={
   hydro:[
-    ['A / GAS COLUMN','Projected mass density','Smoothed line-of-sight sum of the gas, viewed perpendicular to the encounter plane.'],
-    ['B / INTERNAL ENERGY','Specific internal energy','Mass-weighted energy of the gas at the same time. Not emitted light.'],
+    ['A / GAS COLUMN','Column density','Each SPH particle\'s kernel integrated along the line of sight.'],
+    ['B / TEMPERATURE','Gas temperature','Mass-weighted along the line of sight. Not emitted light.'],
   ],
   optics:[
     ['A / COORDINATE SLICE','Where matter is','Positions sampled at one simulation time. Not a camera image.'],
@@ -20,7 +19,7 @@ const panes={
 };
 const models={
   hydro:{title:'Gas collision',module:()=>import('./hydro-view.mjs'),
-    limits:'A Newtonian fluid calculation with pressure and self-gravity. Playback reads saved particle snapshots, not a browser solver. There is no photon tracing, fusion, or prediction of emitted light.'},
+    limits:'Newtonian smoothed-particle hydrodynamics with self-gravity, shocks and adaptive resolution, run offline and replayed with cubic Hermite interpolation. No nuclear burning, radiative cooling, magnetic fields or relativistic gravity. The photosphere panel and light curve are a grey estimate from the outermost resolved gas, not radiative transfer.'},
   sr:{title:'Tracer toy', module:()=>import('./sr/sr.mjs'),
     limits:'Pressureless Newtonian tidal tracers, not a fluid simulation. The observer view applies finite light-travel time; it does not simulate stellar gas pressure, shock heating or opacity.'},
   gr:{title:'Compact remnant', module:()=>import('./gr/gr.mjs'),
@@ -63,7 +62,7 @@ function run(on){
 }
 function step(now){
   if(!playing)return;
-  if(prev)time+=Math.min(.05,(now-prev)/1000)*state.duration/13;
+  if(prev)time+=Math.min(.05,(now-prev)/1000)*state.duration/(state.playSeconds||13);
   prev=now;if(time>=state.duration)time=0;
   if(render())raf=requestAnimationFrame(step);
 }
@@ -137,7 +136,7 @@ function render(){
       const frame=state.paint(time,views);
       visibleTime=frame.time;
       const percent=(100*frame.clipped/state.meta.n);
-      hydroFrame.textContent='Frame '+(frame.frame+1)+'/'+state.meta.frames+(frame.clipped?' · '+(percent<.1?'<0.1':percent.toFixed(1))+'% gas outside view':'');
+      hydroFrame.textContent='Saved frame '+(frame.frame+1)+'/'+state.meta.frames+(frame.clipped?' · '+(percent<.1?'<0.1':percent.toFixed(1))+'% of gas outside view':'');
     }else{
       draw(views[0],state.frame(time,false));draw(views[1],state.frame(time,true));
     }
@@ -192,22 +191,18 @@ function setCaptions(key,scene){
   id('slice-note').textContent=left[2];id('cone-note').textContent=right[2];
   views[0].canvas.setAttribute('aria-label',left[1]);views[1].canvas.setAttribute('aria-label',right[1]);
 }
+const boundHydro=new WeakMap();
 function syncHydroControls(){
   hydroControls.hidden=selected!=='hydro'||!state;
   if(hydroControls.hidden)return;
-  contrast.value=state.viewState.contrast;sources.checked=state.viewState.sources;
-  contrastValue.value=state.viewState.contrast.toFixed(1)+'×';
-  densityLegend.classList.toggle('origins',state.viewState.sources);
-  densityLegend.replaceChildren(document.createElement('i'),document.createTextNode(state.viewState.sources?'Orange: star A · Blue: star B':'Faint → dense'));
+  if(boundHydro.has(state)){boundHydro.get(state)();return;}
+  const scene=state;
+  boundHydro.set(scene,scene.bindControls(hydroControls,(reset)=>{
+    if(state!==scene)return;
+    if(reset){time=Math.min(time,state.duration);run(false);}
+    render();
+  },text=>{if(state===scene||!state)status.textContent=text;})||(()=>{}));
 }
-contrast.addEventListener('input',()=>{
-  if(selected!=='hydro'||!state)return;
-  state.viewState.contrast=contrast.valueAsNumber;contrastValue.value=state.viewState.contrast.toFixed(1)+'×';render();
-});
-sources.addEventListener('change',()=>{
-  if(selected!=='hydro'||!state)return;
-  state.viewState.sources=sources.checked;syncHydroControls();render();
-});
 function showScene(key){
   const model=models[key];
   id('model-label').textContent=state.label||model.title;id('model-description').textContent=state.description||'';

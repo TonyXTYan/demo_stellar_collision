@@ -53,3 +53,18 @@ for(const inclination of [25,85]) for(const innerRadius of [6.2,7.5]) {
 assert.deepEqual(makeGR({inclination:-50,innerRadius:100}).frame(17,true),
   makeGR({inclination:25,innerRadius:7.5}).frame(17,true));
 assert.deepEqual(makeGR({inclination:NaN,secondary:'false'}).frame(17,true),demo.frame(17,true));
+
+// Redshift: the a = 0 limit of GRKit's shift::g_stationary (gr/g_oracle.rs, gr/g-oracle.json).
+import { redshift, photonLambda } from './gr.mjs';
+const gref = JSON.parse(readFileSync(new URL('./g-oracle.json',import.meta.url)));
+let gErr=0;
+for(const {r,lambda,g} of gref) gErr=Math.max(gErr,Math.abs(redshift(r,lambda)/g-1));
+assert(gErr<1e-13,'g against GRKit: '+gErr);
+// Geometry: an emitter in a face-on orbit (normal +z) has lambda = 0 for the observer on +z; for an edge-on orbit
+// (normal -y) the emitter at +x approaching the observer side gives lambda = +b on the direct image.
+assert.equal(photonLambda([7,0,0],[0,0,1],4,0),0);
+assert.ok(Math.abs(photonLambda([7,0,0],[0,-1,0],4,0)-4)<1e-15);
+assert.ok(Math.abs(photonLambda([7,0,0],[0,-1,0],4,1)+4)<1e-15);
+const shifted=makeGR({shift:true}).frame(30,true);
+assert.ok(shifted.every(p=>/^#[0-9a-f]{6}$/.test(p.c)&&p.a>=0&&p.a<=1));
+console.log({gAgainstGRKit:gErr});

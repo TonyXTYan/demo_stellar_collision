@@ -96,10 +96,34 @@ export function retardedImage(ring,tracer,tObs,order,reference) {
   return {...at(tEmit),tEmit};
 }
 
+// Frequency ratio g = nu_obs/nu_emit for a static observer at r_o = R and a circular-geodesic emitter at r with
+// angular velocity Omega = r^(-3/2) about its orbit normal (a = 0 case of GRKit's shift::g_stationary):
+// g = u^t_obs / (u^t_emit (1 - Omega lambda)), u^t_obs = 1/sqrt(1-2/R), u^t_emit = 1/sqrt(1-3/r), lambda = L_z/E.
+export function redshift(r, lambda) {
+  return Math.sqrt(1 - 3 / r) / (Math.sqrt(1 - 2 / R) * (1 - lambda * r ** -1.5));
+}
+// lambda for an image: impact parameter b times the component of the photon's angular momentum direction along
+// the orbit normal. The photon lies in the plane of the hole, emitter and observer (+z); the direct image
+// sweeps from the emitter towards the observer, the opposite-side image the other way round.
+export function photonLambda(v, normal, b, order) {
+  const r = Math.hypot(v[0], v[1], v[2]), cx = v[1] / r, cy = -v[0] / r, s = Math.hypot(cx, cy);  // (v/r) x z
+  if (s < 1e-12) return 0;
+  return (order ? -1 : 1) * b * (cx * normal[0] + cy * normal[1]) / s;
+}
+// Approximate sRGB of a blackbody (Tanner Helland's fit to CIE data, 1000 K to 40 000 K); display only.
+export function blackbodyColor(T) {
+  const t = Math.max(1000, Math.min(40000, T)) / 100, c = x => Math.round(Math.max(0, Math.min(255, x)));
+  const r = t <= 66 ? 255 : 329.698727446 * (t - 60) ** -0.1332047592;
+  const g = t <= 66 ? 99.4708025861 * Math.log(t) - 161.1195681661 : 288.1221695283 * (t - 60) ** -0.0755148492;
+  const b = t >= 66 ? 255 : t <= 19 ? 0 : 138.5177312231 * Math.log(t - 10) - 305.0447927307;
+  return '#' + [r, g, b].map(x => c(x).toString(16).padStart(2, '0')).join('');
+}
+
 export const grParameters = Object.freeze([
   Object.freeze({key:'inclination',label:'Orbit inclination',min:25,max:85,step:1,default:69,unit:'°'}),
   Object.freeze({key:'innerRadius',label:'Inner orbital radius',min:6.2,max:7.5,step:0.1,default:6.8,unit:'GM/c²'}),
   Object.freeze({key:'secondary',label:'Show secondary image',type:'checkbox',default:true}),
+  Object.freeze({key:'shift',label:'Redshift and beaming',type:'checkbox',default:true,help:'Colour: blackbody at g × 6500 K. Brightness ∝ g⁴ (bolometric surface brightness).'}),
 ]);
 function setting(params,entry) {
   const v=params?.[entry.key];
@@ -107,19 +131,20 @@ function setting(params,entry) {
   return Number.isFinite(v)?Math.max(entry.min,Math.min(entry.max,v)):entry.default;
 }
 export function makeGR(params={}) {
-  const [inclination,innerRadius,secondary]=grParameters.map(entry=>setting(params,entry));
+  const [inclination,innerRadius,secondary,shift]=grParameters.map(entry=>setting(params,entry));
   const tiltShift=(inclination-69)*Math.PI/180;
   const rings=[
     {r:innerRadius,tilt:1.18,n:34,c:'#ffd194'},
     {r:8.6,tilt:1.20,n:42,c:'#f77d52'},
     {r:10.1,tilt:1.22,n:49,c:'#b34165'},
   ].map((ring,j)=>({...ring,tilt:ring.tilt+tiltShift,omega:ring.r**-1.5,table:makeRayTable(ring.r),
+    normal:[0,-Math.sin(ring.tilt+tiltShift),Math.cos(ring.tilt+tiltShift)],g0:redshift(ring.r,0),
     tracers:Array.from({length:ring.n},(_,i)=>({phase:2*Math.PI*i/ring.n+.11*j+.012*Math.sin(i*7),w:.47+.44*Math.sin(i*1.53+j)**2}))}));
   const reference=radial(8,R);
   const dot=(x,y,s,c,a)=>({x,y,s,c,a});
   return {
     label:'GR • Black-hole remnant',
-    description:`Stationary Schwarzschild control, not a merger. Test emitters orbit; the observed view traces the ${secondary?'primary and secondary images':'primary image'} with path-dependent arrival time. Colours and sizes are illustrative.`,
+    description:`Stationary Schwarzschild control, not a merger. Test emitters orbit; the observed view traces the ${secondary?'primary and secondary images':'primary image'} with path-dependent arrival time.${shift?' Each image is coloured by its frequency ratio g (gravitational and Doppler shift together) and its brightness scales as g⁴.':' Colours and sizes are illustrative.'}`,
     duration:114,
     timeUnit:'GM/c³',
     sceneLabel:'Orbiting emitters at one coordinate time',
@@ -138,7 +163,10 @@ export function makeGR(params={}) {
         for(let order=0;order<=(secondary?1:0);order++) {
           const {v,ray}=retardedImage(ring,tracer,t,order,reference);
           const rho=Math.hypot(v[0],v[1]), d=(order?-1:1)*projection(ray.b)/rho;
-          (order?faint:bright).push(dot(v[0]*d,v[1]*d,order?.008:.014,order?'#eead7f':ring.c,tracer.w*(order?.32:1)));
+          if(shift){
+            const g=redshift(ring.r,photonLambda(v,ring.normal,ray.b,order)), boost=(g/ring.g0)**4;
+            (order?faint:bright).push(dot(v[0]*d,v[1]*d,order?.008:.014,blackbodyColor(6500*g),Math.min(1,tracer.w*(order?.32:.62)*boost)));
+          } else (order?faint:bright).push(dot(v[0]*d,v[1]*d,order?.008:.014,order?'#eead7f':ring.c,tracer.w*(order?.32:1)));
         }
       }
       return base.concat(faint,bright);

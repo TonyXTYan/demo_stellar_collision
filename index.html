@@ -5,7 +5,7 @@
 <body><main>
 <header class="masthead"><span><i></i> LIGHT CONE LAB</span><span>COMPARATIVE VISUALISATION / 01</span></header>
 <section class="intro"><p class="eyebrow">A fluid encounter. Two diagnostics.</p><h1>Stellar Collision<span>.</span></h1>
-<p>Follow a numerical gas collision, from approach through contact. Compare where gas accumulates and where its internal energy rises.</p></section>
+<p>Three gas-dynamical stellar encounters, computed offline with adaptive-resolution SPH. Follow where the gas goes, how hot it gets, which star it came from, and what a distant observer would see.</p></section>
 <div class="tabs" aria-label="Physics model">
 <button data-model="hydro" aria-pressed="true">01 <span>Gas collision</span></button>
 <button data-model="gr" aria-pressed="false">02 <span>Compact remnant</span></button>
@@ -14,18 +14,29 @@
 <div class="instrument-head"><h2 id="model-label">Gas collision</h2><p id="status" role="status">Loading model…</p></div>
 <div class="panes">
 <figure><div class="sensor"><canvas id="slice" role="img" aria-label="Emitter positions at a common simulation time"></canvas></div>
-<figcaption><span class="tag"><i></i> <span id="slice-tag">A / GAS COLUMN</span></span><strong id="slice-label">Projected mass density</strong><span id="slice-note">A line-of-sight sum of simulated gas.</span></figcaption></figure>
+<figcaption><span class="tag"><i></i> <span id="slice-tag">A / GAS COLUMN</span></span><strong id="slice-label">Column density</strong><span id="slice-note">Each SPH particle's kernel integrated along the line of sight.</span></figcaption></figure>
 <figure><div class="sensor"><canvas id="cone" role="img" aria-label="Apparent emitter positions on the observer's past light cone"></canvas></div>
-<figcaption><span class="tag"><i></i> <span id="cone-tag">B / INTERNAL ENERGY</span></span><strong id="cone-label">Specific internal energy</strong><span id="cone-note">Mass-weighted gas energy at the same time. Not emitted light.</span></figcaption></figure>
+<figcaption><span class="tag"><i></i> <span id="cone-tag">B / TEMPERATURE</span></span><strong id="cone-label">Gas temperature</strong><span id="cone-note">Mass-weighted along the line of sight. Not emitted light.</span></figcaption></figure>
 </div><div class="transport"><button id="play" aria-pressed="false" disabled>Play</button>
 <div class="timeline"><label for="time">Sequence progress</label><input id="time" type="range" min="0" max="1000" value="0" disabled></div>
 <div class="readout"><output id="progress" for="time">0%</output><span id="clock"></span></div></div>
 <div id="hydro-controls" class="hydro-controls" hidden>
+<div class="hydro-bars"><canvas id="bar-left" aria-label="Colour scale for the left panel"></canvas><canvas id="bar-right" aria-label="Colour scale for the right panel"></canvas></div>
+<div id="hydro-scenarios" class="hydro-scenarios" role="group" aria-label="Encounter"></div>
 <div class="hydro-options">
-<label class="hydro-contrast">Display contrast <input id="hydro-contrast" type="range" min="0.5" max="2.5" step="0.1" value="1"><output id="hydro-contrast-value" for="hydro-contrast">1.0×</output></label>
-<label class="hydro-origins"><input id="hydro-sources" type="checkbox"> Tint gas by source</label>
+<label>View <select id="hydro-view"><option value="face">Face-on</option><option value="edge">Edge-on</option></select></label>
+<label>Right panel <select id="hydro-right"><option value="energy">Gas temperature</option><option value="photosphere">Photosphere T_eff</option><option value="origin">Which star</option><option value="depth">Original depth (mixing)</option></select></label>
+<label class="hydro-range">Zoom <input id="hydro-zoom" type="range" min="0.5" max="4" step="0.1" value="1"><output id="hydro-zoom-value" for="hydro-zoom">1.0×</output></label>
+<label class="hydro-range">Contrast <input id="hydro-contrast" type="range" min="0.5" max="2.5" step="0.1" value="1"><output id="hydro-contrast-value" for="hydro-contrast">1.0×</output></label>
+<label class="hydro-check"><input id="hydro-flow" type="checkbox"> Flow arrows</label>
 </div>
-<div class="hydro-legend"><span id="density-legend"><i></i> Faint → dense</span><span><i></i> Lower → higher internal energy</span><span id="hydro-frame"></span></div>
+<div class="hydro-options">
+<label class="hydro-check"><input id="hydro-light" type="checkbox"> Light-travel time</label>
+<label class="hydro-range hydro-c">Light speed <input id="hydro-c" type="range" min="0" max="1" step="0.01" value="0.3" disabled><output id="hydro-c-value" for="hydro-c"></output></label>
+<span id="hydro-frame"></span>
+</div>
+<canvas id="hydro-curve" class="hydro-curve" aria-label="Light curve of the photosphere estimate"></canvas>
+<p id="hydro-stats" class="hydro-stats"></p>
 </div>
 <form id="settings" class="settings" hidden>
 <div class="settings-head">

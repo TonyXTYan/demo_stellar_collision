@@ -37,16 +37,22 @@ footer{border-top:1px solid var(--line);padding:14px 0 23px}
 @media(max-width:665px){#parameter-fields{grid-template-columns:repeat(2,minmax(0,1fr))}.settings-actions span{flex-basis:100%}}
 @media(max-width:350px){#parameter-fields{grid-template-columns:minmax(0,1fr)}}
 
-.hydro-controls{border-top:1px solid var(--line);margin-top:14px;padding-top:12px;color:var(--mute);font-size:.76rem}
-.hydro-options,.hydro-legend{display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px}
+.hydro-controls{border-top:1px solid var(--line);margin-top:14px;padding-top:12px;color:var(--mute);font-size:.76rem;display:grid;gap:10px}
+.hydro-controls[hidden]{display:none}
+.hydro-bars{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,2vw,24px)}
+.hydro-bars canvas{width:100%;height:46px;display:block}
+.hydro-scenarios{display:flex;flex-wrap:wrap;gap:8px}
+.hydro-scenarios button{min-height:34px}
+.hydro-scenarios button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.hydro-options{display:flex;align-items:center;flex-wrap:wrap;gap:8px 18px}
 .hydro-options label{display:inline-flex;align-items:center;gap:7px;min-height:32px;color:var(--bright)}
-.hydro-options input{accent-color:var(--accent);cursor:pointer}
-.hydro-contrast input{width:clamp(80px,16vw,160px)}
-.hydro-contrast output{color:var(--accent);font-size:.74rem}
-.hydro-origins input{width:17px;height:17px}
-.hydro-legend{margin-top:8px;font-size:.72rem}
-.hydro-legend i{border-radius:2px;background:linear-gradient(90deg,#233452,#ebfae5);height:7px;width:26px;box-shadow:none}
-.hydro-legend span:nth-child(2) i{background:linear-gradient(90deg,#341c6c,#ffd58d)}
-.hydro-legend .origins i{background:linear-gradient(90deg,#36daf5,#f59c4c)}
+.hydro-options input,.hydro-options select{accent-color:var(--accent);cursor:pointer}
+.hydro-options select{background:transparent;color:var(--bright);border:1px solid var(--line);border-radius:4px;padding:4px 6px;font:inherit}
+.hydro-range input{width:clamp(80px,14vw,150px)}
+.hydro-range output{color:var(--accent);font-size:.74rem;font-family:ui-monospace,monospace}
+.hydro-check input{width:17px;height:17px}
+.hydro-c input:disabled{opacity:.4}
+.hydro-curve{width:100%;height:150px;display:block}
+.hydro-stats{margin:0;font-family:ui-monospace,monospace;font-size:.7rem}
 #hydro-frame{font-family:ui-monospace,monospace;margin-left:auto}
-@media(max-width:665px){#hydro-frame{margin-left:0;flex-basis:100%}}
+@media(max-width:665px){#hydro-frame{margin-left:0;flex-basis:100%}.hydro-bars{grid-template-columns:1fr}}
