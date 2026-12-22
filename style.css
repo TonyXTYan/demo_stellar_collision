@@ -57,3 +57,6 @@ footer{border-top:1px solid var(--line);padding:14px 0 23px}
 .hydro-stats{margin:0;font-family:ui-monospace,monospace;font-size:.7rem}
 #hydro-frame{font-family:ui-monospace,monospace;margin-left:auto}
 @media(max-width:665px){#hydro-frame{margin-left:0;flex-basis:100%}.hydro-bars{grid-template-columns:1fr}}
+
+.tabs .merger{background:#101e2c;border:1px solid var(--line);color:var(--mute);font:600 .84rem system-ui;padding:9px 13px;border-radius:9px;text-decoration:none}
+.tabs .merger span{margin-left:6px;color:var(--accent)}.tabs .merger:hover{border-color:var(--accent)}

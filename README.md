@@ -1,12 +1,33 @@
 # Stellar Collision Lab
 
-A standalone experiment. None of its files modifies First Person, SRKit or GRKit.
+Explore three stellar encounters, a compact remnant, a tracer model and a black hole merger.
 
 ## Run
 ```sh
 sh build.sh && python3 -m http.server -d dist 8000
 ```
-Open http://localhost:8000. Tests and the solver build are in `AGENTS.md`; CI runs them on every push.
+Open http://localhost:8000. Tests and the solver build are in `AGENTS.md`. The three original panels run independently.
+
+### Binary merger rendering sandbox
+
+[Open the renderer](https://tonyxtyan.github.io/demo_stellar_collision/merger/) or [fly in GRKit](https://tonyxtyan.github.io/demo_GRKit_first_person/?scene=merger). The fourth tab provides a cockpit-free rendering view. Scrub the timeline or select Inspiral, Merger or Remnant. Use **I** for field of view, exposure, sampling, frequency shift and a clean PNG export. **Shift H** hides the controls. **H** opens the guide.
+
+Reference playback uses WebGL 2 or WebGPU with precomputed ray maps. Live observers require WebGPU. The visualisation uses an approximate two-hole metric fitted to SXS:BBH:0305 and blends to a Kerr remnant. The phase label estimates the travel time from the centre. The Milky Way panorama is by Axel Mellinger, University of Potsdam, via Stellarium.
+
+The sandbox shares the published GRKit rendering engine. Its own source and controls live in `merger/`. It loads a versioned manifest from the sibling `/demo_GRKit_first_person/merger-runtime.json`, validates the file name and checks the script using SHA-384 subresource integrity. It never loads the cockpit. If the shared renderer is absent, the original panels still work and the sandbox offers the flight link.
+
+For an integrated local check, serve both Pages builds under their project names. From this repository, with access to a neighbouring GRKit first-person checkout, run
+
+```sh
+site=$(mktemp -d)
+sh build.sh
+cp -R dist "$site/demo_stellar_collision"
+(cd ../demo_GRKit_first_person && tools/build-site.sh "$site/demo_GRKit_first_person")
+python3 -m http.server 8000 --bind 127.0.0.1 --directory "$site"
+```
+
+Open http://127.0.0.1:8000/demo_stellar_collision/merger/. In another shell with Chromium and Playwright available, run `node tests/merger-view.cjs`.
+
 
 ### Ordinary stars: gas collisions
 The default panel replays **three Newtonian SPH calculations** run offline with `hydro/sph.cpp` (adaptive

@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#040810">
+<title>Binary merger · Stellar Collision Lab</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="studio.css">
+</head>
+<body>
+<canvas id="view" aria-label="Binary black holes against the Milky Way. Drag to look, scroll to zoom."></canvas>
+<header class="overlay">
+  <div class="title"><a href="../" aria-label="Back to Stellar Collision Lab" title="Stellar Collision Lab">←</a>
+  <div><small>STELLAR COLLISION LAB</small><h1>Binary merger</h1></div></div>
+  <nav aria-label="View">
+    <button id="settings" data-action="settings" aria-controls="inspector" aria-expanded="false" title="Render settings (I)">
+      <svg viewBox="0 0 24 24"><path d="M3 7h5m4 0h9M3 17h9m4 0h5"/><circle cx="10" cy="7" r="2.5"/><circle cx="14" cy="17" r="2.5"/></svg><span>Render</span></button>
+    <button id="clean" aria-label="Hide controls" title="Hide controls (Shift H)">
+      <svg viewBox="0 0 24 24"><path d="M3 8V4h5m8 0h5v4M3 16v4h5m8 0h5v-4M8 12h8"/></svg></button>
+    <button id="full" data-action="full" aria-label="Full screen" title="Full screen (F)">
+      <svg viewBox="0 0 24 24"><path d="M14 4h6v6M4 14v6h6M20 4l-7 7M4 20l7-7"/></svg></button>
+    <button id="help" data-action="help" aria-label="About this rendering" title="About this rendering (H)">?</button>
+  </nav>
+</header>
+<div class="overlay" id="phase"><i></i><span id="era">SXS:BBH:0305</span><span id="status" role="status">Loading renderer</span></div>
+<p id="note" role="status"></p>
+<aside id="inspector" class="overlay" hidden aria-label="Rendering controls">
+  <div class="row"><h2>Render settings</h2><button class="dismiss" aria-label="Close render settings">×</button></div>
+  <label for="cam">Observer</label>
+  <select id="cam"><option value="rails">Reference path</option><option value="free">Free flight</option><option value="hold">Fixed position</option><option value="orbit">Free fall · orbit</option><option value="flyby">Free fall · flyby</option></select>
+  <p id="method"></p>
+  <div class="row"><label for="angle">Field of view</label><output id="angleText" for="angle">60°</output></div>
+  <input type="range" id="angle" min="15" max="120" value="60">
+  <div class="row"><label for="mergerEV">Exposure</label><output id="evText" for="mergerEV">+2 EV</output></div>
+  <input type="range" id="mergerEV" min="-3" max="5" step=".25" value="2">
+  <label class="row">Frequency shift<input type="checkbox" id="shift" checked></label>
+  <label class="row">Track centre<input type="checkbox" id="track"></label>
+  <details open><summary>Image quality</summary>
+    <div class="grid">
+      <label for="s-scale">Display scale</label><select id="s-scale"><option value="0.5">50%</option><option value="0.75">75%</option><option value="1" selected>100%</option></select>
+      <label for="s-aa">Sampling</label><select id="s-aa"><option value="1">1 ray</option><option value="2">2 × 2</option><option value="3">3 × 3</option></select>
+      <label for="s-adapt">Adaptive</label><select id="s-adapt"><option value="off">Off</option><option value="performance">Performance</option><option value="quality">Quality</option></select>
+      <label for="s-accum">Average stills</label><input type="checkbox" id="s-accum">
+    </div>
+  </details>
+  <details id="live"><summary>Live ray tracing</summary>
+    <div class="grid">
+      <label for="s-detail">Map detail</label><select id="s-detail"><option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option><option value="ultra">Ultra</option><option value="extreme">Extreme</option><option value="max">Max</option></select>
+      <label for="s-tol">Tolerance</label><select id="s-tol"><option value="fast">3 × 10⁻⁴</option><option value="preview">10⁻⁴</option><option value="fine">10⁻⁵</option></select>
+      <label for="s-refine">When paused</label><select id="s-refine"><option value="off">Keep map</option><option value="ultra">Ultra</option><option value="extreme">Extreme</option><option value="max">Max</option></select>
+    </div>
+  </details>
+  <div class="row"><button id="inspect">Diagnostics</button><span id="fps"></span></div>
+  <button id="save" disabled>Save frame as PNG</button>
+  <output id="capture" role="status"></output>
+</aside>
+<footer class="overlay">
+  <div class="row">
+    <div id="engine"><button data-engine="rails" aria-pressed="true">Reference</button><button data-engine="live" aria-pressed="false">Live</button></div>
+    <a id="pilot" href="../../demo_GRKit_first_person/?scene=merger">Fly in GRKit ↗</a>
+  </div>
+  <div class="timeline">
+    <button id="pause" data-action="pause" aria-label="Pause" title="Pause or resume (P)"><svg viewBox="0 0 24 24"><path id="glyph" d="M7 5v14M17 5v14"/></svg></button>
+    <button id="restart" data-action="reset" title="Restart (R)" aria-label="Restart"><svg viewBox="0 0 24 24"><path d="M4 5v6h6M4.5 10a8 8 0 1 1 1 6"/></svg></button>
+    <div id="scale"><input type="range" id="time" aria-label="Coordinate time in M" min="1800" max="3845" value="3300" step=".1">
+      <div id="markers"><button data-cue="start">Inspiral</button><button data-cue="merge">Merger</button><button data-cue="end">Remnant</button></div>
+    </div>
+    <output for="time" id="tLabel">3300.0 M</output><button id="rate" data-action="rate">20 M/s</button>
+  </div>
+</footer>
+<button id="restore" hidden>Show controls</button>
+<dialog id="guide" aria-labelledby="about"><button class="dismiss" aria-label="Close">×</button>
+<small>SXS:BBH:0305</small><h2 id="about">Watching a merger</h2>
+<p>Drag to look around, scroll to zoom and scrub the timeline to revisit the merger. M is the total mass in units where G and c equal one. One time unit is GM/c³.</p>
+<p>The scene uses an approximate, time-dependent two-hole metric fitted to a numerical-relativity trajectory. It blends to a Kerr remnant. The phase label estimates the travel time from the centre using the observer’s coordinate distance.</p>
+<p>Reference blends precomputed ray maps on a fixed path. Live recomputes them on your GPU, so you can move the observer. The frequency switch controls colour and brightness. Save frame as PNG exports the rendered pixels at the current resolution without the controls.</p>
+<dl><dt>P · R · T</dt><dd>Pause, restart, change speed</dd><dt>I · G · H</dt><dd>Settings, diagnostics, this guide</dd><dt>F · Shift F</dt><dd>Fullscreen, frequency shift</dd><dt>Shift H</dt><dd>Hide or restore controls</dd><dt>M · 1–4</dt><dd>Reference or Live, choose a live observer</dd><dt>WASD · Space C</dt><dd>Move or change the virtual boost</dd><dt>Q E · B · L</dt><dd>Roll, brake, track centre</dd></dl>
+<p>Rendered with <a href="https://github.com/TonyXTYan/GRKit">GRKit</a>. Milky Way panorama by Axel Mellinger, University of Potsdam, via Stellarium.</p>
+</dialog>
+<dialog id="diag" aria-label="Diagnostics"><button class="dismiss" aria-label="Close">×</button><h2>Diagnostics</h2><pre id="hud"></pre><pre id="diaglog"></pre></dialog>
+<div id="fail" hidden role="alert"><h2>Renderer unavailable</h2><p id="error"></p><a href="../../demo_GRKit_first_person/?scene=merger">Open the flight scene ↗</a></div>
+<script type="module" src="studio.mjs"></script>
+</body>
+</html>

@@ -29,6 +29,7 @@ except (OSError, subprocess.CalledProcessError):
 m = {'schema': 1,
      'site': os.path.basename(os.environ.get('GITHUB_REPOSITORY') or os.getcwd()),
      'visibility': a.visibility,
+     'pages': [{'path':'merger/', 'label':'Binary merger rendering sandbox'}],
      'generated': time.strftime('%Y-%m-%d %H:%M UTC', time.gmtime()),
      'source': f"{os.environ.get('GITHUB_REF_NAME', 'local')}@{sha}",
      'previews': [{'branch': b, 'path': p, 'sha': s} for b, p, s in a.preview]}
