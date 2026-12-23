@@ -76,7 +76,8 @@
 <p>The scene uses an approximate, time-dependent two-hole metric fitted to a numerical-relativity trajectory. It blends to a Kerr remnant. The phase label estimates the travel time from the centre using the observer’s coordinate distance.</p>
 <p>Reference blends precomputed ray maps on a fixed path. Live recomputes them on your GPU, so you can move the observer. The frequency switch controls colour and brightness. Save frame as PNG exports the rendered pixels at the current resolution without the controls.</p>
 <dl><dt>P · R · T</dt><dd>Pause, restart, change speed</dd><dt>I · G · H</dt><dd>Settings, diagnostics, this guide</dd><dt>F · Shift F</dt><dd>Fullscreen, frequency shift</dd><dt>Shift H</dt><dd>Hide or restore controls</dd><dt>M · 1–4</dt><dd>Reference or Live, choose a live observer</dd><dt>WASD · Space C</dt><dd>Move or change the virtual boost</dd><dt>Q E · B · L</dt><dd>Roll, brake, track centre</dd></dl>
-<p>Rendered with <a href="https://github.com/TonyXTYan/GRKit">GRKit</a>. Milky Way panorama by Axel Mellinger, University of Potsdam, via Stellarium.</p>
+<p>Rendered with <a href="https://github.com/TonyXTYan/GRKit">GRKit</a>. Black-hole data: SXS Collaboration, SXS:BBH:0305, <a href="https://doi.org/10.5281/zenodo.13182440">Zenodo</a>, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, modified: the run’s masses, spins and horizon tracks were resampled and used to compute the ray maps.</p>
+<p>Milky Way panorama by Axel Mellinger, University of Potsdam, via Stellarium.</p>
 </dialog>
 <dialog id="diag" aria-label="Diagnostics"><button class="dismiss" aria-label="Close">×</button><h2>Diagnostics</h2><pre id="hud"></pre><pre id="diaglog"></pre></dialog>
 <div id="fail" hidden role="alert"><h2>Renderer unavailable</h2><p id="error"></p><a href="../../demo_GRKit_first_person/?scene=merger">Open the flight scene ↗</a></div>

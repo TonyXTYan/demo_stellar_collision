@@ -14,6 +14,8 @@ Open http://localhost:8000. Tests and the solver build are in `AGENTS.md`. The t
 
 Reference playback uses WebGL 2 or WebGPU with precomputed ray maps. Live observers require WebGPU. The visualisation uses an approximate two-hole metric fitted to SXS:BBH:0305 and blends to a Kerr remnant. The phase label estimates the travel time from the centre. The Milky Way panorama is by Axel Mellinger, University of Potsdam, via Stellarium.
 
+The run is [SXS:BBH:0305](https://doi.org/10.5281/zenodo.13182440) (doi 10.5281/zenodo.13182440), by the **SXS Collaboration**, licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The data are **modified**: GRKit resampled the run's masses, spins and horizon tracks, and the ray maps this page plays are computed from them. Keep this credit on exported stills and recordings.
+
 The sandbox shares the published GRKit rendering engine. Its own source and controls live in `merger/`. It loads a versioned manifest from the sibling `/demo_GRKit_first_person/merger-runtime.json`, validates the file name and checks the script using SHA-384 subresource integrity. It never loads the cockpit. If the shared renderer is absent, the original panels still work and the sandbox offers the flight link.
 
 For an integrated local check, serve both Pages builds under their project names. From this repository, with access to a neighbouring GRKit first-person checkout, run
