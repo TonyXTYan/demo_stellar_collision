@@ -23,7 +23,7 @@ opposite sign for the image that goes round the other side. Bolometric surface b
 I_ν/ν³ is invariant along the ray.
 
 `gr.test.mjs` checks g against GRKit's `grkit-render::shift::g_stationary` with `keplerian(0, r)` and
-`Stationary::static_at(r = 45)` (GRKit claude/dev 4638e9c, generator `g_oracle.rs`, output `g-oracle.json`): 105
+`Stationary::static_at(r = 45)` (GRKit claude/dev 123c7ea, generator `g_oracle.rs`, output `g-oracle.json`): 105
 pairs agree to 6 × 10⁻¹⁶ relative. The sign of λ is checked on an edge-on orbit by hand.
 
 ## Merger integration seam
