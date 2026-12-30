@@ -6,7 +6,8 @@
 Bound gas: iterate e_i = |v_i - v_b|^2 / 2 + phi_i < 0 with v_b the velocity of the current bound set (internal
 energy excluded, as is usual for ejecta counts). phi is the solver's softened tree potential, which includes the
 unbound gas; the error from that is second order in the ejecta fraction. The remnant centre is the bound
-particle with the lowest potential. Mixing: composition of the innermost 10 % of the bound mass by radius.
+particle with the lowest potential. Mixing: composition of the innermost 10 % of the bound mass by radius. If no bound particles remain,
+there is no remnant; remnant-only fields are JSON null.
 """
 import json
 import sys
@@ -16,18 +17,35 @@ import numpy as np
 path = sys.argv[1]
 with open(path, "rb") as f:
     n = int(np.frombuffer(f.read(4), dtype="<i4")[0])
+    if n <= 0:
+        raise ValueError("checkpoint contains no particles")
     a = np.frombuffer(f.read(), dtype="<f8").reshape(n, 12)
 x, v, u, h, rho, phi, tag, origin = a[:, 0:3], a[:, 3:6], a[:, 6], a[:, 7], a[:, 8], a[:, 9], a[:, 10], a[:, 11]
 run = json.load(open(sys.argv[2])) if len(sys.argv) > 2 else {}
 m = run.get("m", 1.0 / n)
 bound = np.ones(n, bool)
 for _ in range(50):
+    if not bound.any():
+        break
     vb = v[bound].mean(axis=0)
     e = 0.5 * ((v - vb) ** 2).sum(axis=1) + phi
     nb = e < 0
     if (nb == bound).all():
         break
     bound = nb
+if not bound.any():
+    # No remnant centre, radius, spin or composition can be defined.
+    out = {
+        "particles": n, "bound_mass": 0.0, "unbound_mass": float(m * n), "unbound_fraction": 1.0,
+        "bound_from_A": 0.0, "bound_from_B": 0.0,
+        "remnant_r90": None, "central_density": None,
+        "spin_J": None, "spin_J_over_sqrtGM3R90": None,
+        "equatorial_omega_over_kepler_0p7_to_1_r90": None,
+        "inner10pc_from_B": None, "inner10pc_initial_mass_coordinate_A": None,
+        "inner10pc_initial_mass_coordinate_B": None,
+    }
+    print(json.dumps(out, indent=1))
+    sys.exit(0)
 c = x[bound][np.argmin(phi[bound])]
 xb, vbnd = x[bound] - x[bound].mean(axis=0), v[bound] - v[bound].mean(axis=0)
 J = m * np.cross(xb, vbnd).sum(axis=0)

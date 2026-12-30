@@ -23,6 +23,11 @@ jobs:
         run: g++ -O3 -fopenmp -std=c++17 -Wall -Wextra -Werror hydro/sph.cpp -o sph
       - name: Hydro verification (Sod, Sedov, Lane-Emden polytrope)
         run: python3 -I tests/hydro_checks.py ./sph "$RUNNER_TEMP/checks" --quick
+      - name: Synthetic validation edge cases
+        run: |
+          python3 -m venv "$RUNNER_TEMP/remnant-tests"
+          "$RUNNER_TEMP/remnant-tests/bin/python" -m pip install "numpy>=1.26,<3"
+          "$RUNNER_TEMP/remnant-tests/bin/python" -I tests/check_validation_edges.py
       - name: Shipped replays (format, sizes, conservation)
         run: python3 -I tests/check_replays.py hydro
       - name: Optics, light-travel time (SRKit oracle) and photosphere

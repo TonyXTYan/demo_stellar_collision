@@ -85,11 +85,25 @@ def sod(binary, work, quick):
     bins = 35
     lo, hi = -0.25, 0.45
     acc = [[0, 0, 0, 0] for _ in range(bins)]
-    for row in csv.DictReader(open(path)):
-        x = float(row["x"])
-        if lo <= x < hi:
-            b = acc[int((x - lo) / (hi - lo) * bins)]
-            b[0] += 1; b[1] += float(row["rho"]); b[2] += float(row["vx"]); b[3] += float(row["P"])
+    with open(path, newline="") as data:
+        for row in csv.DictReader(data):
+            x = float(row["x"])
+            if lo <= x < hi:
+                b = acc[int((x - lo) / (hi - lo) * bins)]
+                b[0] += 1; b[1] += float(row["rho"]); b[2] += float(row["vx"]); b[3] += float(row["P"])
+    # The quick run's discrete sampling occupies about 22 of the 35 bins.
+    # Require at least 60 % everywhere within the sampled window, with no
+    # untested stretch longer than two bins, including at either edge.
+    occupied = sum(b[0] > 0 for b in acc)
+    gap = longest_gap = 0
+    for b in acc:
+        gap = 0 if b[0] else gap + 1
+        longest_gap = max(longest_gap, gap)
+    coverage = {"occupied_bins": occupied, "total_bins": bins,
+                "longest_empty_run": longest_gap, "samples_in_window": sum(b[0] for b in acc)}
+    if occupied < math.ceil(0.6 * bins) or longest_gap > 2:
+        return {"coverage": coverage, "L1_over_jump": None, "exact_p_star": ps, "exact_u_star": us,
+                "reason": "insufficient spatial-bin coverage", "pass": False}
     err = [0, 0, 0]
     for k, b in enumerate(acc):
         if not b[0]:
@@ -98,9 +112,9 @@ def sod(binary, work, quick):
         ex = sample(x / t)
         for q in range(3):
             err[q] += abs(b[q + 1] / b[0] - ex[q]) * (hi - lo) / bins
-    # Normalise by the jump in each quantity over the window.
+    # Normalise sampled-bin L1 errors by the jump in each quantity over the window.
     rel = {"rho": err[0] / (1 - 0.125), "vx": err[1] / us, "P": err[2] / (1 - 0.1)}
-    return {"L1_over_jump": rel, "exact_p_star": ps, "exact_u_star": us,
+    return {"coverage": coverage, "L1_over_jump": rel, "exact_p_star": ps, "exact_u_star": us,
             "pass": rel["rho"] < 0.03 and rel["vx"] < 0.05 and rel["P"] < 0.03}
 
 
