@@ -38,7 +38,7 @@ function clean(on) {
 let shown;
 function joinBar() {
   const asked = new URL(location.href), t = Number(asked.searchParams.get('t')), slider = $('time');
-  if (asked.searchParams.has('t')) {
+  if (shown && asked.searchParams.has('t')) {
     if (t >= Number(slider.min) && t <= Number(slider.max)) {
       shown.paused = true;
       slider.value = t;
@@ -49,7 +49,7 @@ function joinBar() {
   }
   const url = () => {
     const now = new URL(location.href);
-    now.searchParams.set('t', shown.t.toFixed(1));
+    if (shown) now.searchParams.set('t', shown.t.toFixed(1));
     return now.href;
   };
   const side = document.querySelector('.labbar .side');
@@ -60,6 +60,10 @@ function joinBar() {
   }).observe(side, {attributeFilter: ['title']});
   dispatchEvent(new CustomEvent('lab-ready', {detail: {url, side: () => clean($('restore').hidden), keys: ['s', 'f']}}));
 }
+
+// The renderer opens the guide itself. Where it cannot start, the guide opens from here, so that its credits can always be read.
+$('guide').querySelector('.dismiss').onclick = () => $('guide').close();
+$('help').addEventListener('click', () => { if (!$('fail').hidden && !$('guide').open) $('guide').showModal(); });
 
 function mount(send) {
   for (const button of document.querySelectorAll('[data-action]')) {
