@@ -4,6 +4,9 @@ Stellar collision: a static web lab (GitHub Pages from `main`) of stellar encoun
 solver whose output the page replays. British English in prose and comments. Visitors read "lab", not "demo". Settled decisions go to
 `.ai/memory/results/` (dated, with a status line); superseded ones move to `.ai/memory/deprecated/`, never deleted.
 
+**Moved.** Since 31 December 2026 the lab lives in TonyXTYan/GRKit, `labs/stellar/`. Change it there. This repository publishes only pages that lead on to
+it: `tools/forward.mjs`, held by `tests/forward.test.mjs`. The rest is kept as it stood.
+
 ## Layout
 - `hydro/sph.cpp` — Newtonian SPH (grad-h, Wendland C2, Balsara-switched viscosity, conductivity, octree gravity,
   KDK leapfrog). Modes: `star`, `collide`, `sod`, `sedov`. Header comment documents the method.
