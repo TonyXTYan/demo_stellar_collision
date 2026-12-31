@@ -1,53 +1,84 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="dark">
-<link rel="icon" href="data:,"><title>Stellar Collision | Light Cone Lab</title><link rel="stylesheet" href="./style.css"></head>
-<body><main>
-<header class="masthead"><span><i></i> LIGHT CONE LAB</span><span>COMPARATIVE VISUALISATION / 01</span></header>
-<section class="intro"><p class="eyebrow">A fluid encounter. Two diagnostics.</p><h1>Stellar Collision<span>.</span></h1>
-<p>Three gas-dynamical stellar encounters, computed offline with adaptive-resolution SPH. Follow where the gas goes, how hot it gets, which star it came from, and what a distant observer would see.</p></section>
-<div class="tabs" aria-label="Physics model">
-<button data-model="hydro" aria-pressed="true">01 <span>Gas collision</span></button>
-<button data-model="gr" aria-pressed="false">02 <span>Compact remnant</span></button>
-<button data-model="sr" aria-pressed="false">03 <span>Tracer toy</span></button>
-<a class="merger" href="./merger/">04 <span>Binary merger ↗</span></a></div>
-<section class="instrument" aria-label="Comparison viewer" aria-busy="true">
-<div class="instrument-head"><h2 id="model-label">Gas collision</h2><p id="status" role="status">Loading model…</p></div>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stellar collision · Physics Kits labs</title>
+<meta name="description" content="Watch two stars collide: where the gas goes, how hot it gets, which star it came from, and what a distant observer would see.">
+<link rel="icon" href="data:,">
+<!-- shared:head -->
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<a class="skip" href="#demo">Skip to the lab</a>
+<!-- shared:bar -->
+<main>
+<section class="demo split" id="demo" tabindex="-1" aria-label="Stellar collision">
+<div class="stage" id="stage" aria-busy="true">
 <div class="panes">
-<figure><div class="sensor"><canvas id="slice" role="img" aria-label="Emitter positions at a common simulation time"></canvas></div>
-<figcaption><span class="tag"><i></i> <span id="slice-tag">A / GAS COLUMN</span></span><strong id="slice-label">Column density</strong><span id="slice-note">Each SPH particle's kernel integrated along the line of sight.</span></figcaption></figure>
-<figure><div class="sensor"><canvas id="cone" role="img" aria-label="Apparent emitter positions on the observer's past light cone"></canvas></div>
-<figcaption><span class="tag"><i></i> <span id="cone-tag">B / TEMPERATURE</span></span><strong id="cone-label">Gas temperature</strong><span id="cone-note">Mass-weighted along the line of sight. Not emitted light.</span></figcaption></figure>
-</div><div class="transport"><button id="play" aria-pressed="false" disabled>Play</button>
-<div class="timeline"><label for="time">Sequence progress</label><input id="time" type="range" min="0" max="1000" value="0" disabled></div>
-<div class="readout"><output id="progress" for="time">0%</output><span id="clock"></span></div></div>
-<div id="hydro-controls" class="hydro-controls" hidden>
-<div class="hydro-bars"><canvas id="bar-left" aria-label="Colour scale for the left panel"></canvas><canvas id="bar-right" aria-label="Colour scale for the right panel"></canvas></div>
-<div id="hydro-scenarios" class="hydro-scenarios" role="group" aria-label="Encounter"></div>
-<div class="hydro-options">
-<label>View <select id="hydro-view"><option value="face">Face-on</option><option value="edge">Edge-on</option></select></label>
-<label>Right panel <select id="hydro-right"><option value="energy">Gas temperature</option><option value="photosphere">Photosphere T_eff</option><option value="origin">Which star</option><option value="depth">Original depth (mixing)</option></select></label>
-<label class="hydro-range">Zoom <input id="hydro-zoom" type="range" min="0.5" max="4" step="0.1" value="1"><output id="hydro-zoom-value" for="hydro-zoom">1.0×</output></label>
-<label class="hydro-range">Contrast <input id="hydro-contrast" type="range" min="0.5" max="2.5" step="0.1" value="1"><output id="hydro-contrast-value" for="hydro-contrast">1.0×</output></label>
-<label class="hydro-check"><input id="hydro-flow" type="checkbox"> Flow arrows</label>
+<figure>
+<figcaption><b id="slice-label">Column density</b> <span id="slice-note"></span></figcaption>
+<div class="sensor"><canvas id="slice" role="img" aria-label="Emitter positions at a common simulation time"></canvas><p id="status" role="status">Loading model…</p></div>
+<div class="scale"><canvas id="bar-left" aria-hidden="true"></canvas><small id="bar-left-label"></small></div>
+</figure>
+<figure>
+<figcaption><b id="cone-label">Gas temperature</b> <span id="cone-note"></span></figcaption>
+<div class="sensor"><canvas id="cone" role="img" aria-label="Apparent emitter positions on the observer's past light cone"></canvas></div>
+<div class="scale"><canvas id="bar-right" aria-hidden="true"></canvas><small id="bar-right-label"></small></div>
+</figure>
 </div>
-<div class="hydro-options">
-<label class="hydro-check"><input id="hydro-light" type="checkbox"> Light-travel time</label>
-<label class="hydro-range hydro-c">Light speed <input id="hydro-c" type="range" min="0" max="1" step="0.01" value="0.3" disabled><output id="hydro-c-value" for="hydro-c"></output></label>
-<span id="hydro-frame"></span>
+<figure id="light-curve" class="light-curve">
+<figcaption><b>Light curve</b> <span id="curve-label"></span></figcaption>
+<canvas id="hydro-curve" role="img" aria-label="Light curve of the photosphere estimate"></canvas>
+</figure>
+<div class="transport">
+<button id="play" type="button" aria-pressed="false" disabled>Play</button>
+<div class="slide"><input id="time" type="range" min="0" max="1000" value="0" aria-label="Time in the encounter" disabled></div>
+<div class="readout"><output id="clock" for="time"></output> <output id="progress" for="time">0%</output></div>
 </div>
-<canvas id="hydro-curve" class="hydro-curve" aria-label="Light curve of the photosphere estimate"></canvas>
-<p id="hydro-stats" class="hydro-stats"></p>
 </div>
-<form id="settings" class="settings" hidden>
-<div class="settings-head">
-<div><p class="eyebrow">Experiment controls</p><h3 id="settings-title">Model parameters</h3></div>
+<div class="beside">
+<div class="panel column">
+<div class="title"><h1>Stellar collision</h1></div>
+<p class="line">Watch where the gas goes when stars collide, how hot it gets, and what a distant observer would see.</p>
+<div class="choice" role="group" aria-label="Model">
+<span class="legend">Model</span>
+<button type="button" data-model="hydro" aria-pressed="true">Gas collision</button>
+<button type="button" data-model="gr" aria-pressed="false">Compact remnant</button>
+<button type="button" data-model="sr" aria-pressed="false">Tracer toy</button>
+<a class="chip" href="./merger/">Binary merger</a>
+</div>
+<div id="hydro-controls" class="controls" hidden>
+<div id="hydro-scenarios" class="choice" role="group" aria-label="Encounter"></div>
+<label class="pick">Seen from <select id="hydro-view"><option value="face">Above, face-on</option><option value="edge">The side, edge-on</option></select></label>
+<label class="pick">Right picture <select id="hydro-right"><option value="energy">Gas temperature</option><option value="photosphere">Photosphere temperature</option><option value="origin">Which star the gas came from</option><option value="depth">Original depth (mixing)</option></select><small id="hydro-right-note"></small></label>
+<div class="slide"><label for="hydro-zoom">Zoom</label><output id="hydro-zoom-value" for="hydro-zoom">1.0×</output><input id="hydro-zoom" type="range" min="0.5" max="4" step="0.1" value="1"></div>
+<div class="slide"><label for="hydro-contrast">Contrast</label><output id="hydro-contrast-value" for="hydro-contrast">1.0×</output><input id="hydro-contrast" type="range" min="0.5" max="2.5" step="0.1" value="1"></div>
+<label class="stay"><input id="hydro-flow" type="checkbox"> Arrows for the flow</label>
+<label class="stay"><input id="hydro-light" type="checkbox"> Light takes time to arrive</label>
+<div class="slide" id="hydro-c-row"><label for="hydro-c">Speed of light</label><output id="hydro-c-value" for="hydro-c"></output><input id="hydro-c" type="range" min="0" max="1" step="0.01" value="0.3" disabled></div>
+<dl id="hydro-stats" class="numbers">
+<div><dt>Particles</dt><dd id="stat-particles"></dd></div>
+<div><dt>Time</dt><dd id="stat-time"></dd></div>
+<div><dt>Energy conserved to</dt><dd id="stat-energy"></dd></div>
+<div><dt>Saved frame</dt><dd id="hydro-frame"></dd></div>
+<div><dt>Gas outside the picture</dt><dd id="stat-clipped"></dd></div>
+<div hidden><dt>Luminosity in this view</dt><dd id="stat-luminosity"></dd></div>
+<div hidden><dt>Light-cone residual</dt><dd id="stat-residual"></dd></div>
+</dl>
+</div>
+<form id="settings" class="controls" hidden>
+<fieldset id="parameter-fields" aria-label="Settings of the model"></fieldset>
+<div class="buttons"><button type="submit" id="apply">Apply changes</button> <button type="button" id="reset">Reset</button></div>
 <p id="settings-status" role="status"></p>
+</form>
+<div id="under" class="under"></div>
+<div class="words"><h2>What you’re seeing</h2><p id="model-description"></p><p id="limits"></p></div>
 </div>
-<fieldset id="parameter-fields" aria-labelledby="settings-title"></fieldset>
-<div class="settings-actions"><button type="submit" id="apply">Apply changes</button><button type="button" id="reset">Reset defaults</button><span>Both views update together. The scrubber stays at the same point.</span></div>
-</form></section>
-<aside class="notes" aria-labelledby="fidelity"><div><p class="eyebrow">Model boundary</p><h2 id="fidelity">What you’re seeing</h2></div>
-<div><p id="limits"></p><p id="model-description"></p></div></aside>
-<footer>LIGHT CONE LAB <span>Standalone physics prototype</span></footer>
-</main><script type="module" src="./app.mjs"></script></body></html>
+</div>
+</section>
+</main>
+<!-- shared:below -->
+<script type="module" src="./app.mjs"></script>
+</body>
+</html>

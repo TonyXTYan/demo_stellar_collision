@@ -1,0 +1,63 @@
+/* The page itself, for a site that hasn't QMKit's style sheet: ThermoKit's front page, and Physics Kits. Its variables are the ones that every kit has.
+   The rules are QMKit's own, from demos/style.css and demos/kit/style.js at 661d0044. */
+:root { --serif: "STIX Two Text", "STIX Two Text Regular", "STIX Two Text Variable", "Times New Roman", serif; --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; --gutter: clamp(16px, 4vw, 48px); --corner: 6px; }
+:root, [data-theme="dark"] { color-scheme: dark; --ink: #f1eff6; --text: #cfccd9; --soft: #a9a6b6; --line: #34323f; --paper: #000000; --strong: #ffffff; --edge: #5d5a6b; --well: #0d0c11; }
+[data-theme="light"] { color-scheme: light; --ink: #1b1a21; --text: #35333f; --soft: #5d5a6b; --line: #d4d2dc; --paper: #ffffff; --strong: #000000; --edge: #8b8798; --well: #f3f2f6; }
+* { box-sizing: border-box; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 16px/1.55 var(--sans); overflow-x: clip; }
+h1, h2, h3, .figure b { font-family: var(--serif); font-weight: 500; line-height: 1.1; margin: 0; }
+h1 { font-size: clamp(2rem, 4.5vw, 2.75rem); white-space: nowrap; letter-spacing: -0.01em; }
+h3 { font-size: 1.15rem; margin-top: 1.4em; }
+p { margin: 0.7em 0 0; color: var(--soft); max-width: 62ch; }
+a { color: var(--ink); text-underline-offset: 0.25em; text-decoration-color: var(--soft); }
+a:hover { text-decoration-color: var(--ink); }
+:focus-visible { outline: 2px solid var(--strong); outline-offset: 3px; }
+
+.top { padding: 28px var(--gutter) 20px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px 40px; align-items: center; }
+.top p { margin: 0; }
+
+/* --- the grid: pictures on the page's own background, so nothing frames them --- */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 36px clamp(20px, 2.5vw, 36px); max-width: 1500px; margin: 0 auto; padding: 24px var(--gutter) 0; list-style: none; }
+.card { display: block; height: 100%; text-decoration: none; border-radius: var(--corner); }
+.picture { display: block; position: relative; aspect-ratio: 8 / 5; border-radius: var(--corner); overflow: hidden; background: var(--paper); }
+.picture > * { display: block; width: 100%; height: 100%; object-fit: cover; }
+.picture video { position: absolute; inset: 0; opacity: 0; } /* until it plays, the still under it shows */
+.picture video.on { opacity: 1; }
+.picture::after { content: ""; position: absolute; inset: 0; border: 1px solid var(--line); border-radius: inherit; }
+.card:hover .picture::after { border-color: var(--soft); }
+.card h3 { font-size: 1.4rem; margin-top: 14px; }
+.card:hover h3 { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; }
+.card p { margin-top: 6px; font-size: 15px; }
+.card .model { font-size: 14px; }
+/* The row that stays at the top of a page: links, and at the right the button for the style, which does not scroll with them. */
+.head { position: sticky; top: 0; z-index: 2; display: flex; min-height: 49px; background: var(--paper); border-bottom: 1px solid var(--line); }
+.head nav { flex: 1; }
+.head .look { width: auto; padding: 0 var(--gutter) 0 12px; border-radius: 0; }
+.head .look:focus-visible { outline-offset: -3px; }
+/* The grid's parts, one for each kind of demo, and the links to them. */
+.kinds { display: flex; gap: 4px 28px; padding: 0 12px 0 var(--gutter); overflow-x: auto; scrollbar-width: none; }
+.kinds::-webkit-scrollbar { display: none; }
+.kinds a { flex: none; padding: 11px 0; text-decoration: none; white-space: nowrap; }
+.kinds a:hover { text-decoration: underline; }
+.kinds a:focus-visible { outline-offset: -3px; border-radius: var(--corner); }
+/* Other pages of the site, at the right where there is room. */
+.kinds .link { color: var(--soft); }
+.kinds .link:hover { color: var(--ink); }
+.kinds a:not(.link) + .link { margin-left: auto; }
+.kinds span { color: var(--soft); margin-left: 3px; font-variant-numeric: tabular-nums; }
+section[id] { padding: 40px 0 32px; scroll-margin-top: 40px; }
+section[id] > h2, section[id] > p { max-width: 1500px; margin-inline: auto; padding: 0 var(--gutter); }
+section[id]:last-child { padding-bottom: 72px; }
+h2 { font-size: 1.9rem; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: var(--gutter); top: 10px; z-index: 3; padding: 4px 8px; background: var(--paper); }
+button, select, input { font: inherit; color: var(--ink); background: var(--paper); border: 1px solid var(--edge); border-radius: var(--corner); }
+button { cursor: pointer; }
+.look { display: grid; place-items: center; flex: none; min-width: 44px; min-height: 44px; color: var(--soft); border: 0; }
+.look:hover { color: var(--ink); }
+.look svg { width: 20px; height: 20px; fill: none; stroke: currentcolor; stroke-width: 1.6; }
+.look path { fill: currentcolor; stroke: none; }
+html:not([data-theme]) .look { display: none; } /* without scripts it could do nothing */
+@media (max-width: 640px) { .top { grid-template-columns: minmax(0, 1fr); padding: 20px var(--gutter) 14px; } }
+@media print { .head { position: static; } .find, .look { display: none; } }

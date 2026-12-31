@@ -28,8 +28,37 @@ function settings(open) {
 }
 function clean(on) {
   document.body.classList.toggle('clean', on);
+  document.documentElement.dataset.panel = on ? 'hidden' : '';
   $('restore').hidden = !on;
   if (on) settings(false);
+}
+
+// What the bar over the page asks of it: the address of the scene as it stands, a way to hide the controls, and the keys that the renderer hears itself.
+// S flies backwards here, so the button that hides the controls names their own key.
+let shown;
+function joinBar() {
+  const asked = new URL(location.href), t = Number(asked.searchParams.get('t')), slider = $('time');
+  if (asked.searchParams.has('t')) {
+    if (t >= Number(slider.min) && t <= Number(slider.max)) {
+      shown.paused = true;
+      slider.value = t;
+      slider.dispatchEvent(new Event('input'));
+    }
+    asked.searchParams.delete('t'); // it holds for the opening alone
+    history.replaceState(null, '', asked);
+  }
+  const url = () => {
+    const now = new URL(location.href);
+    now.searchParams.set('t', shown.t.toFixed(1));
+    return now.href;
+  };
+  const side = document.querySelector('.labbar .side');
+  new MutationObserver(() => {
+    if (!side.title.endsWith('(S)')) return;
+    side.title = side.title.replace('(S)', '(Shift H)');
+    side.setAttribute('aria-label', side.title);
+  }).observe(side, {attributeFilter: ['title']});
+  dispatchEvent(new CustomEvent('lab-ready', {detail: {url, side: () => clean($('restore').hidden), keys: ['s', 'f']}}));
 }
 
 function mount(send) {
@@ -44,12 +73,12 @@ function mount(send) {
     };
   }
   $('inspect').onclick = () => $('diag').showModal();
-  $('clean').onclick = () => clean(true);
   $('restore').onclick = () => clean(false);
   return {root: document, panel: () => settings($('inspector').hidden)};
 }
 
 function panel(ui, state, scene, actions) {
+  shown = state;
   const available = !document.querySelector('[data-engine="live"]').disabled;
   $('live').hidden = !available;
   $('cam').onchange = () => actions.select($('cam').value === 'rails' ? 'merger' : 'merger-' + $('cam').value);
@@ -168,6 +197,7 @@ try {
     select: () => location.assign(flight.href),
     mount, panel,
   });
+  joinBar();
 } catch (error) {
   $('status').textContent = 'Unavailable';
   $('fail').hidden = false;

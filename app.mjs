@@ -1,28 +1,31 @@
 const id = name => document.getElementById(name);
 const progress=id('progress'), seek=id('time'), play=id('play');
 const clock=id('clock'), sliceLabel=id('slice-label'), coneLabel=id('cone-label');
-const status=id('status'), instrument=document.querySelector('.instrument');
+const status=id('status'), stage=id('stage');
 const tabs=Array.from(document.querySelectorAll('[data-model]'));
-const useSRKit = new URLSearchParams(location.search).get('srkit') === '1';
+const address=new URLSearchParams(location.search);
+const useSRKit=address.get('srkit')==='1';
+// A new version of this file asks for the same version of the others, which a browser may still have from before.
+const version=new URL(import.meta.url).search;
 const settings=id('settings'), fields=id('parameter-fields'), settingsStatus=id('settings-status');
 const apply=id('apply'), reset=id('reset');
-const hydroControls=id('hydro-controls'), hydroFrame=id('hydro-frame');
+const hydroControls=id('hydro-controls'), hydroFrame=id('hydro-frame'), clipped=id('stat-clipped');
 const panes={
   hydro:[
-    ['A / GAS COLUMN','Column density','Each SPH particle\'s kernel integrated along the line of sight.'],
-    ['B / TEMPERATURE','Gas temperature','Mass-weighted along the line of sight. Not emitted light.'],
+    ['Column density','All the gas along the line of sight.'],
+    ['Gas temperature',''],
   ],
   optics:[
-    ['A / COORDINATE SLICE','Where matter is','Positions sampled at one simulation time. Not a camera image.'],
-    ['B / PAST LIGHT CONE','What light arrives','Positions traced back to emission. Different paths start at different times.'],
+    ['Where matter is',''],
+    ['What light arrives',''],
   ],
 };
 const models={
-  hydro:{title:'Gas collision',module:()=>import('./hydro-view.mjs'),
+  hydro:{title:'Gas collision',module:()=>import('./hydro-view.mjs'+version),
     limits:'Newtonian smoothed-particle hydrodynamics with self-gravity, shocks and adaptive resolution, run offline and replayed with cubic Hermite interpolation. No nuclear burning, radiative cooling, magnetic fields or relativistic gravity. The photosphere panel and light curve are a grey estimate from the outermost resolved gas, not radiative transfer.'},
-  sr:{title:'Tracer toy', module:()=>import('./sr/sr.mjs'),
+  sr:{title:'Tracer toy', module:()=>import('./sr/sr.mjs'+version),
     limits:'Pressureless Newtonian tidal tracers, not a fluid simulation. The observer view applies finite light-travel time; it does not simulate stellar gas pressure, shock heating or opacity.'},
-  gr:{title:'Compact remnant', module:()=>import('./gr/gr.mjs'),
+  gr:{title:'Compact remnant', module:()=>import('./gr/gr.mjs'+version),
     limits:'An isolated Schwarzschild remnant control, not a dynamical merger. Emitter orbits and bent light paths illustrate strong-field propagation in a stationary spacetime.'},
 };
 const sceneCache=new Map(), moduleCache=new Map();
@@ -45,7 +48,7 @@ function schemaFor(module,key){
 }
 function defaultsFor(schema){return Object.fromEntries(schema.map(p=>[p.key,p.default??p.value]));}
 async function makeScene(module,key,values={}){
-  let next=key==='hydro'?await module.makeHydro():key==='sr'?await module.makeSR(useSRKit?{...values,srkit:globalThis.SRKit}:values):await module.makeGR(values);
+  let next=key==='hydro'?await module.makeHydro(values):key==='sr'?await module.makeSR(useSRKit?{...values,srkit:globalThis.SRKit}:values):await module.makeGR(values);
   if(!next||!(Number.isFinite(next.duration)&&next.duration>0)||typeof (key==='hydro'?next.paint:next.frame)!=='function')throw Error('Invalid model interface');
   if(key==='sr'&&useSRKit)next={...next,label:'Ordinary stars · SRKit WASM arrival cache'};
   return next;
@@ -136,7 +139,8 @@ function render(){
       const frame=state.paint(time,views);
       visibleTime=frame.time;
       const percent=(100*frame.clipped/state.meta.n);
-      hydroFrame.textContent='Saved frame '+(frame.frame+1)+'/'+state.meta.frames+(frame.clipped?' · '+(percent<.1?'<0.1':percent.toFixed(1))+'% of gas outside view':'');
+      hydroFrame.textContent=(frame.frame+1)+' of '+state.meta.frames;
+      clipped.textContent=!frame.clipped?'none':(percent<.1?'<0.1':percent.toFixed(1))+'%';
     }else{
       draw(views[0],state.frame(time,false));draw(views[1],state.frame(time,true));
     }
@@ -163,10 +167,7 @@ function showSettings(entry){
   fields.replaceChildren();
   settings.hidden=!entry.schema.length;
   if(settings.hidden)return;
-  id('settings-title').textContent=models[selected].title+' parameters';
   for(const p of entry.schema){
-    const box=document.createElement('div');box.className='parameter';
-    const head=document.createElement('div');head.className='parameter-head';
     const label=document.createElement('label'),input=document.createElement('input'),read=document.createElement('output');
     input.id='param-'+p.key;input.name=p.key;label.htmlFor=input.id;label.textContent=p.label;read.setAttribute('for',input.id);
     if(p.type==='checkbox') {input.type='checkbox';input.checked=!!entry.values[p.key];}
@@ -175,41 +176,75 @@ function showSettings(entry){
       input.setAttribute('aria-describedby',input.id+'-value');read.id=input.id+'-value';
       read.setAttribute('aria-live','off');
     }
-    const update=()=>{read.value=input.type==='checkbox'?(input.checked?'On':'Off'):input.value+(p.unit?' '+p.unit:'');};
+    const update=()=>{read.value=input.type==='checkbox'?(input.checked?'On':'Off'):input.value+(p.unit==='°'?'°':p.unit?' '+p.unit:'');};
     update();
     input.addEventListener('input',()=>{update();syncActions();settingsMessage('Apply to update both views.');});
-    head.append(label,read);box.append(head,input);
-    if(p.help){const hint=document.createElement('small');hint.textContent=p.help;box.append(hint);}
-    fields.append(box);
+    const box=document.createElement(p.type==='checkbox'?'label':'div'),hint=document.createElement('small');hint.textContent=p.help??'';
+    if(p.type==='checkbox'){box.className='stay';box.append(input,p.label);fields.append(box);if(p.help)fields.append(hint);}
+    else{box.className='slide';box.append(label,read,input);if(p.help)box.append(hint);fields.append(box);}
   }
   syncActions();
 }
 function setCaptions(key,scene){
   const [left,right]=key==='hydro'?panes.hydro:panes.optics;
-  id('slice-tag').textContent=left[0];id('cone-tag').textContent=right[0];
-  sliceLabel.textContent=scene?.sceneLabel||left[1];coneLabel.textContent=scene?.observedLabel||right[1];
-  id('slice-note').textContent=left[2];id('cone-note').textContent=right[2];
-  views[0].canvas.setAttribute('aria-label',left[1]);views[1].canvas.setAttribute('aria-label',right[1]);
+  sliceLabel.textContent=scene?.sceneLabel||left[0];coneLabel.textContent=scene?.observedLabel||right[0];
+  id('slice-note').textContent=left[1];id('cone-note').textContent=right[1];
+  for(const it of document.querySelectorAll('.scale'))it.hidden=key!=='hydro';
+  views[0].canvas.setAttribute('aria-label',left[0]);views[1].canvas.setAttribute('aria-label',right[0]);
 }
 const boundHydro=new WeakMap();
 function syncHydroControls(){
-  hydroControls.hidden=selected!=='hydro'||!state;
+  lightCurve.hidden=selected!=='hydro'; // before it is loaded too, so that the pictures keep their size
+  hydroControls.hidden=lightCurve.hidden||!state;
   if(hydroControls.hidden)return;
   if(boundHydro.has(state)){boundHydro.get(state)();return;}
   const scene=state;
-  boundHydro.set(scene,scene.bindControls(hydroControls,(reset)=>{
+  boundHydro.set(scene,scene.bindControls(document,(reset)=>{
     if(state!==scene)return;
     if(reset){time=Math.min(time,state.duration);run(false);}
     render();
   },text=>{if(state===scene||!state)status.textContent=text;})||(()=>{}));
 }
 function showScene(key){
-  const model=models[key];
-  id('model-label').textContent=state.label||model.title;id('model-description').textContent=state.description||'';
+  id('model-description').textContent=state.description||'';
   setCaptions(key,state);syncHydroControls();
-  status.textContent='Model ready';seek.disabled=play.disabled=false;
+  status.textContent='';seek.disabled=play.disabled=false;
   return render();
 }
+// The address of the lab as it stands, for the button in the bar, and what such an address asks for when the page opens.
+let opened=false;
+function startAt(usual){
+  const at=opened||!address.has('t')?NaN:Number(address.get('t'));opened=true;
+  return at>=0&&at<=1?at:usual;
+}
+function asked(key,schema){
+  if(opened)return {};
+  if(key==='hydro')return Object.fromEntries(address);
+  const wants={};
+  for(const p of schema){
+    if(!address.has(p.key))continue;
+    const value=address.get(p.key),step=p.step??0;
+    if(p.type==='checkbox')wants[p.key]=value!=='0';
+    else if(value!==''&&Number.isFinite(+value)){
+      const near=step?p.min+Math.round((value-p.min)/step)*step:+value;
+      wants[p.key]=Number(Math.max(p.min,Math.min(p.max,near)).toFixed(6));
+    }
+  }
+  return wants;
+}
+function link(){
+  const out=new URLSearchParams(),entry=sceneCache.get(selected);
+  if(useSRKit)out.set('srkit','1');
+  if(selected!==(useSRKit?'sr':'hydro'))out.set('model',selected);
+  if(entry&&state){
+    const changes=selected==='hydro'?state.changes():Object.fromEntries(Object.entries(entry.values).filter(([name,value])=>value!==entry.defaults[name]));
+    for(const [name,value] of Object.entries(changes))out.set(name,typeof value==='boolean'?String(+value):String(value));
+    out.set('t',String(Number((time/state.duration).toFixed(3))));
+  }
+  return String(out);
+}
+let told=false;
+function ready(){if(!told){told=true;dispatchEvent(new CustomEvent('lab-ready',{detail:{link}}));}}
 async function select(key){
   const token=++generation,model=models[key],previous=sceneCache.get(selected);
   if(previous&&state)previous.fraction=time/state.duration;
@@ -217,23 +252,23 @@ async function select(key){
   setCaptions(key);syncHydroControls();
   settings.hidden=true;fields.disabled=false;settingsMessage('');
   for(const tab of tabs)tab.setAttribute('aria-pressed',String(tab.dataset.model===key));
-  id('model-label').textContent=model.title;id('limits').textContent=model.limits;id('model-description').textContent='';
-  status.textContent='Loading model…';instrument.setAttribute('aria-busy','true');render();
+  id('limits').textContent=model.limits;id('model-description').textContent='';
+  status.textContent='Loading model…';stage.setAttribute('aria-busy','true');render();
   try{
     let entry=sceneCache.get(key);
     if(!entry){
       const module=await loadModule(key);if(token!==generation)return;
-      const schema=schemaFor(module,key),defaults=defaultsFor(schema),scene=await makeScene(module,key,defaults);
+      const schema=schemaFor(module,key),defaults=defaultsFor(schema),values={...defaults,...asked(key,schema)},scene=await makeScene(module,key,values);
       if(token!==generation)return;
       const fraction=Number.isFinite(scene.previewTime)?Math.max(0,Math.min(1,scene.previewTime/scene.duration)):(key==='sr'?.46:0);
-      entry={module,schema,defaults,values:defaults,scene,fraction};sceneCache.set(key,entry);
+      entry={module,schema,defaults,values,scene,fraction:startAt(fraction)};sceneCache.set(key,entry);
     }
     if(token!==generation)return;
     state=entry.scene;time=entry.fraction*state.duration;
     showScene(key);showSettings(entry);
   }catch(error){
     if(token!==generation)return;status.textContent='Track unavailable · select another';console.error(error);
-  }finally{if(token===generation)instrument.setAttribute('aria-busy','false');}
+  }finally{if(token===generation){stage.setAttribute('aria-busy','false');ready();}}
 }
 async function applyValues(values){
   const key=selected,entry=sceneCache.get(key);
@@ -241,7 +276,7 @@ async function applyValues(values){
   if(equal(values,entry.values)){showSettings(entry);settingsMessage('Defaults restored.');return;}
   const token=++generation,fraction=time/state.duration;
   run(false);seek.disabled=play.disabled=fields.disabled=true;syncActions();
-  instrument.setAttribute('aria-busy','true');settingsMessage('Building model…');
+  stage.setAttribute('aria-busy','true');settingsMessage('Building model…');
   // Allow a paint before any synchronous model precomputation.
   await new Promise(resolve=>requestAnimationFrame(()=>setTimeout(resolve,0)));
   if(token!==generation)return;
@@ -259,7 +294,7 @@ async function applyValues(values){
     console.warn(error);
   }finally{
     if(token===generation){
-      instrument.setAttribute('aria-busy','false');fields.disabled=false;seek.disabled=play.disabled=false;syncActions();
+      stage.setAttribute('aria-busy','false');fields.disabled=false;seek.disabled=play.disabled=false;syncActions();
     }
   }
 }
@@ -268,5 +303,11 @@ reset.addEventListener('click',()=>{const entry=sceneCache.get(selected);if(entr
 for(const tab of tabs)tab.addEventListener('click',()=>{if(tab.dataset.model!==selected||!state)select(tab.dataset.model);});
 play.addEventListener('click',()=>run(!playing));
 seek.addEventListener('input',()=>{run(false);if(state){time=Number(seek.value)*state.duration/1000;render();}});
-new ResizeObserver(()=>render()).observe(instrument);
-select(useSRKit?'sr':'hydro');
+new ResizeObserver(()=>render()).observe(stage);
+// The scales and the light curve have the colours of the page, so they are drawn again when a visitor changes those.
+for(const type of ['qmkit-theme','physics-kits-look'])addEventListener(type,()=>render());
+// The light curve stands under the pictures where there is room for it, and under the settings elsewhere.
+const roomy=matchMedia('(min-width: 1000px) and (min-height: 640px)'),lightCurve=id('light-curve');
+function placeCurve(){if(roomy.matches)document.querySelector('.transport').before(lightCurve);else id('under').append(lightCurve);render();}
+roomy.addEventListener('change',placeCurve);placeCurve();
+select(Object.hasOwn(models,address.get('model'))?address.get('model'):useSRKit?'sr':'hydro');
