@@ -306,8 +306,9 @@ seek.addEventListener('input',()=>{run(false);if(state){time=Number(seek.value)*
 new ResizeObserver(()=>render()).observe(stage);
 // The scales and the light curve have the colours of the page, so they are drawn again when a visitor changes those.
 for(const type of ['qmkit-theme','physics-kits-look'])addEventListener(type,()=>render());
-// The light curve stands under the pictures where there is room for it, and under the settings elsewhere.
-const roomy=matchMedia('(min-width: 1000px) and (min-height: 640px)'),lightCurve=id('light-curve');
-function placeCurve(){if(roomy.matches)document.querySelector('.transport').before(lightCurve);else id('under').append(lightCurve);render();}
-roomy.addEventListener('change',placeCurve);placeCurve();
+// The light curve stands under the pictures where there is room for it, and under the settings elsewhere. With the settings hidden, all but a low window has the room.
+const roomy=matchMedia('(min-width: 1000px) and (min-height: 640px)'),tall=matchMedia('(min-height: 560px)'),lightCurve=id('light-curve');
+function placeCurve(){if(roomy.matches||tall.matches&&id('demo').classList.contains('bare'))document.querySelector('.transport').before(lightCurve);else id('under').append(lightCurve);render();}
+for(const room of [roomy,tall])room.addEventListener('change',placeCurve);
+new MutationObserver(placeCurve).observe(id('demo'),{attributeFilter:['class']});placeCurve();
 select(Object.hasOwn(models,address.get('model'))?address.get('model'):useSRKit?'sr':'hydro');

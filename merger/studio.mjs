@@ -23,6 +23,7 @@ async function loadRenderer() {
 }
 
 function settings(open) {
+  if (open && document.body.classList.contains('clean')) clean(false); // the bar's button works while the controls are hidden
   $('inspector').hidden = !open;
   $('settings').setAttribute('aria-expanded', String(open));
 }
