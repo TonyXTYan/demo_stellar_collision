@@ -34,4 +34,4 @@ jobs:
       - name: Tracer toy (SRKit oracle)
         run: SRKIT_BUNDLE=sr/vendor/srkit-0.3.0.js node sr/sr-test.mjs && node sr/sr-controls-test.mjs && node metric/null-ray.test.mjs
       - name: Static site stages
-        run: node --test tests/site.test.mjs && sh build.sh && test -f dist/hydro/scenarios.json && test -f dist/shared.css
+        run: node --test tests/site.test.mjs tests/forward.test.mjs && sh build.sh && test -f dist/index.html && test -f dist/merger/index.html && test -f dist/404.html

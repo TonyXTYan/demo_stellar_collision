@@ -1,6 +1,8 @@
 # Stellar collision
 
-**[Open the lab](https://tonyxtyan.github.io/demo_stellar_collision/)**
+> **This lab has moved to [GRKit](https://github.com/TonyXTYan/GRKit/tree/main/labs/stellar)** (31 December 2026). Work on it goes on there. The old addresses lead to the new ones and keep their settings. What follows is as it stood before the move.
+
+**[Open the lab](https://tonyxtyan.github.io/GRKit/lab/stellar/)**
 
 Explore three stellar encounters, a compact remnant, a tracer model and a black hole merger.
 
