@@ -1,6 +1,6 @@
 /* The merger: a sky that fills the window under the bar, with the controls on it. The page round it, its colours and its type come from tools/pages/, which tools/site.mjs
    puts in front of this file as shared.css. The sky is dark in every style, and what stands on it without a panel of its own is light. */
-:root{--pad:clamp(12px,3.4vw,48px);--gap:max(16px,env(safe-area-inset-bottom));--glass:color-mix(in srgb,var(--paper) 90%,transparent);--on-sky:#f1eff6}
+:root{--pad:clamp(12px,3.4vw,48px);--gap:max(16px,env(safe-area-inset-bottom));--glass:color-mix(in srgb,var(--paper) 97%,transparent);--on-sky:#f1eff6}
 html,body{height:100%}
 body{display:flex;flex-direction:column;height:100dvh;overflow:hidden;font-size:14px;line-height:1.48}
 [hidden],.clean .overlay,.clean #note{display:none!important}
