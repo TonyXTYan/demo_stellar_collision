@@ -3,27 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#040810">
-<title>Binary merger · Stellar Collision Lab</title>
+<title>Binary merger · Stellar collision</title>
 <link rel="icon" href="data:,">
+<!-- shared:head -->
 <link rel="stylesheet" href="studio.css">
 </head>
 <body>
+<!-- shared:bar -->
+<main>
 <canvas id="view" aria-label="Binary black holes against the Milky Way. Drag to look, scroll to zoom."></canvas>
-<header class="overlay">
-  <div class="title"><a href="../" aria-label="Back to Stellar Collision Lab" title="Stellar Collision Lab">←</a>
-  <div><small>STELLAR COLLISION LAB</small><h1>Binary merger</h1></div></div>
-  <nav aria-label="View">
-    <button id="settings" data-action="settings" aria-controls="inspector" aria-expanded="false" title="Render settings (I)">
-      <svg viewBox="0 0 24 24"><path d="M3 7h5m4 0h9M3 17h9m4 0h5"/><circle cx="10" cy="7" r="2.5"/><circle cx="14" cy="17" r="2.5"/></svg><span>Render</span></button>
-    <button id="clean" aria-label="Hide controls" title="Hide controls (Shift H)">
-      <svg viewBox="0 0 24 24"><path d="M3 8V4h5m8 0h5v4M3 16v4h5m8 0h5v-4M8 12h8"/></svg></button>
-    <button id="full" data-action="full" aria-label="Full screen" title="Full screen (F)">
-      <svg viewBox="0 0 24 24"><path d="M14 4h6v6M4 14v6h6M20 4l-7 7M4 20l7-7"/></svg></button>
-    <button id="help" data-action="help" aria-label="About this rendering" title="About this rendering (H)">?</button>
-  </nav>
-</header>
-<div class="overlay" id="phase"><i></i><span id="era">SXS:BBH:0305</span><span id="status" role="status">Loading renderer</span></div>
+<div class="overlay" id="phase"><h1>Binary merger</h1><span id="era">SXS:BBH:0305</span><span id="status" role="status">Loading renderer</span></div>
 <p id="note" role="status"></p>
 <aside id="inspector" class="overlay" hidden aria-label="Rendering controls">
   <div class="row"><h2>Render settings</h2><button class="dismiss" aria-label="Close render settings">×</button></div>
@@ -55,7 +44,7 @@
   <button id="save" disabled>Save frame as PNG</button>
   <output id="capture" role="status"></output>
 </aside>
-<footer class="overlay">
+<div class="overlay" id="controls">
   <div class="row">
     <div id="engine"><button data-engine="rails" aria-pressed="true">Reference</button><button data-engine="live" aria-pressed="false">Live</button></div>
     <a id="pilot" href="../../demo_GRKit_first_person/?scene=merger">Fly in GRKit ↗</a>
@@ -68,10 +57,11 @@
     </div>
     <output for="time" id="tLabel">3300.0 M</output><button id="rate" data-action="rate">20 M/s</button>
   </div>
-</footer>
-<button id="restore" hidden>Show controls</button>
+</div>
+<button id="restore" hidden>Show the settings</button>
+</main>
 <dialog id="guide" aria-labelledby="about"><button class="dismiss" aria-label="Close">×</button>
-<small>SXS:BBH:0305</small><h2 id="about">Watching a merger</h2>
+<h2 id="about">Watching a merger</h2>
 <p>Drag to look around, scroll to zoom and scrub the timeline to revisit the merger. M is the total mass in units where G and c equal one. One time unit is GM/c³.</p>
 <p>The scene uses an approximate, time-dependent two-hole metric fitted to a numerical-relativity trajectory. It blends to a Kerr remnant. The phase label estimates the travel time from the centre using the observer’s coordinate distance.</p>
 <p>Reference blends precomputed ray maps on a fixed path. Live recomputes them on your GPU, so you can move the observer. The frequency switch controls colour and brightness. Save frame as PNG exports the rendered pixels at the current resolution without the controls.</p>
@@ -81,6 +71,7 @@
 </dialog>
 <dialog id="diag" aria-label="Diagnostics"><button class="dismiss" aria-label="Close">×</button><h2>Diagnostics</h2><pre id="hud"></pre><pre id="diaglog"></pre></dialog>
 <div id="fail" hidden role="alert"><h2>Renderer unavailable</h2><p id="error"></p><a href="../../demo_GRKit_first_person/?scene=merger">Open the flight scene ↗</a></div>
+<!-- shared:script -->
 <script type="module" src="studio.mjs"></script>
 </body>
 </html>

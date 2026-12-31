@@ -1,0 +1,153 @@
+/* The documentation of every kit: its text, a list of its pages at the left, and code, formulas and tables. docsCss() in docs.mjs puts the colours in front of it,
+   which are those of the front pages, and the bar and the row of kits after it. QMKit's guides had these rules first. */
+* { box-sizing: border-box; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; scroll-padding-top: 64px; }
+body { margin: 0; background: var(--paper); color: var(--text); font: 16px/1.6 var(--sans); overflow-x: clip; }
+a { color: var(--ink); text-underline-offset: 0.22em; text-decoration-color: var(--mid); }
+a:hover { text-decoration-color: var(--ink); }
+:focus-visible { outline: 2px solid var(--strong); outline-offset: 3px; border-radius: 3px; }
+.skip { position: absolute; left: -999px; }
+.skip:focus { left: var(--gutter); top: 10px; z-index: 3; padding: 4px 8px; background: var(--paper); }
+
+.docbar { gap: 4px 20px; padding-right: calc(var(--gutter) - 12px); font-size: 15px; }
+.docbar > * { flex: none; }
+.docbar .all { margin-right: 0 !important; padding-right: 0; font-size: 16px; }
+.docbar .to { display: flex; align-items: center; min-height: 48px; color: var(--soft); text-decoration: none; white-space: nowrap; }
+.docbar .to:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 0.25em; }
+.docbar .to:last-of-type { margin-left: auto; }
+.head { position: sticky; top: 0; z-index: 2; display: flex; min-height: 49px; background: var(--paper); border-bottom: 1px solid var(--line); }
+.look { display: grid; place-items: center; flex: none; width: 44px; min-height: 44px; padding: 0; color: var(--soft); background: var(--paper); border: 0; border-radius: var(--corner); cursor: pointer; }
+.look:hover { color: var(--ink); }
+.look svg { width: 20px; height: 20px; fill: none; stroke: currentcolor; stroke-width: 1.6; }
+.look path { fill: currentcolor; stroke: none; }
+html:not([data-theme]) .look { display: none; } /* without scripts it could do nothing */
+
+.page { display: grid; grid-template-columns: 220px minmax(0, 760px); gap: 0 clamp(32px, 5vw, 80px); max-width: 1240px; margin: 0 auto; padding: 0 var(--gutter) 72px; }
+summary { cursor: pointer; }
+/* The whole menu stays in view and not the list in it: a browser may lay the list out in a box of its own that ends where the list does. */
+.menu { position: sticky; top: 50px; align-self: start; max-height: calc(100vh - 50px); overflow-y: auto; font-size: 15px; }
+.menu > summary { display: none; }
+.menu nav { padding: 26px 0 40px; }
+.menu h2 { margin: 20px 0 4px; font: 500 1.05rem/1.3 var(--serif); color: var(--ink); }
+.menu h2:first-child { margin-top: 0; }
+.menu ul, .parts ul { list-style: none; margin: 0; padding: 0; }
+.menu li a { display: block; padding: 4px 0 4px 12px; border-left: 1px solid var(--line); color: var(--soft); text-decoration: none; }
+.menu li a:hover { color: var(--ink); }
+.menu li a[aria-current] { color: var(--ink); border-color: var(--accent); }
+
+main { padding-top: 30px; }
+h1, main h2, main h3 { font-family: var(--serif); font-weight: 500; color: var(--ink); line-height: 1.15; }
+h1 { font-size: clamp(2rem, 4.5vw, 2.75rem); letter-spacing: -0.01em; margin: 0 0 18px; }
+main h2 { font-size: 1.75rem; margin: 52px 0 12px; }
+main h3 { font-size: 1.25rem; margin: 32px 0 8px; }
+main h2 a, main h3 a { text-decoration: none; }
+main h2 a:hover, main h3 a:hover { text-decoration: underline; text-decoration-thickness: 1px; }
+h2 code, h3 code { background: none; padding: 0; font-size: 0.88em; }
+main > p, main > ul, main > ol { max-width: 68ch; }
+p, ul, ol { margin: 0 0 16px; }
+li { margin: 4px 0; }
+main > ul, main > ol { padding-left: 22px; }
+strong { color: var(--ink); font-weight: 600; }
+
+code { font: 0.875em/1.5 var(--mono); }
+p code, li code, td code, th code { padding: 1px 4px; border-radius: 4px; background: var(--code); color: var(--ink); }
+td code { white-space: nowrap; }
+pre { position: relative; margin: 0 0 20px; padding: 14px 16px; overflow-x: auto; background: var(--panel); border: 1px solid var(--line); border-radius: var(--corner); color: var(--ink); }
+pre code { font-size: 13.5px; }
+pre i { font-style: normal; color: var(--soft); }
+pre button { position: absolute; top: 7px; right: 7px; opacity: 0; }
+pre:hover button, pre button:focus-visible { opacity: 1; }
+button { font: 13px/1 var(--sans); color: var(--soft); background: var(--panel); border: 1px solid var(--line); border-radius: 5px; padding: 7px 10px; cursor: pointer; }
+button:hover { color: var(--ink); border-color: var(--soft); }
+.tabs { margin-bottom: 20px; }
+.tabs pre { margin-bottom: 8px; }
+.tabs [role="tablist"] { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.tabs [role="tab"][aria-selected="true"] { color: var(--paper); background: var(--ink); border-color: var(--ink); }
+.live { height: clamp(300px, 46vh, 420px); margin: -8px 0 24px; border: 1px solid var(--line); border-radius: var(--corner); overflow: hidden; }
+.live.html { height: auto; }
+.live iframe { display: block; }
+@media (hover: none) { pre button { opacity: 1; } pre { padding-top: 40px; } }
+
+math { font-family: var(--maths); font-size: 1.1em; color: var(--ink); }
+math * { border-color: currentColor; }
+main > p > math[display="block"] { display: block; overflow-x: auto; overflow-y: hidden; padding: 6px 0; }
+.maths { margin: 4px 0 20px; padding: 6px 0; overflow-x: auto; overflow-y: hidden; }
+.maths math { display: block; }
+/* Equations under one another line up at their =. Safari wants its own word for it. */
+.tml-right { text-align: right; text-align: -webkit-right; }
+.tml-left { text-align: left; text-align: -webkit-left; }
+.tml-right > *, .tml-left > * { text-align: start; }
+/* Bars, hats, tildes and raised signs over and beside slanted letters, by Temml's own sizes. Safari sets an accent a letter too high. */
+.tml-sml-pad { padding-left: 0.05em; }
+.tml-med-pad { padding-left: 0.1em; }
+.tml-lrg-pad { padding-left: 0.15em; }
+.chr-sml { transform: translate(0.07em, 0); }
+.chr-med { transform: translate(0.14em, 0); }
+.chr-lrg { transform: translate(0.21em, 0); }
+@supports (-moz-appearance: none) { .tml-sml-pad, .tml-med-pad, .tml-lrg-pad { padding-left: 0; } .chr-sml, .chr-med, .chr-lrg { transform: none; } }
+@supports (-webkit-backdrop-filter: blur(1px)) {
+  .wbk-acc { transform: translate(0, 0.431em); }
+  .wbk-sml-acc { transform: translate(0.07em, 0.431em); }
+  .wbk-med-acc { transform: translate(0.14em, 0.431em); }
+  .wbk-lrg-acc { transform: translate(0.21em, 0.431em); }
+}
+.tml-jot > mtr > mtd { padding-top: 0.35ex; padding-bottom: 0.35ex; }
+
+.table { margin: 0 0 22px; overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; line-height: 1.5; }
+th, td { padding: 8px 16px 8px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+th { color: var(--ink); font-weight: 600; }
+main > p:has(> .drawn) { max-width: none; margin: 6px 0 22px; overflow-x: auto; }
+main .drawn { display: block; width: 100%; min-width: 600px; height: auto; border-radius: var(--corner); }
+
+main > p:has(> img) { max-width: none; overflow-x: auto; }
+main > p > img { display: block; max-width: 100%; min-width: min(560px, 150vw); height: auto; }
+[data-theme="dark"] .when-light, [data-theme="light"] .when-dark { display: none !important; }
+blockquote { margin: 0 0 20px; padding: 2px 0 2px 16px; border-left: 2px solid var(--accent); max-width: 68ch; }
+blockquote p { margin: 6px 0; }
+
+/* A card for each of a few places to start. */
+.starts { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 14px; margin: 0 0 24px; }
+.starts section { display: flex; flex-direction: column; padding: 14px 16px; border: 1px solid var(--line); border-radius: var(--corner); }
+.starts h3 { margin: 0; }
+.starts p { margin: 6px 0 12px; font-size: 15px; color: var(--soft); }
+.starts div { display: flex; flex-wrap: wrap; gap: 4px 20px; margin-top: auto; font-size: 15px; }
+
+/* A lab that opens on the page when a reader asks for it. */
+.trial { margin: 0 0 24px; }
+.trial > a { margin-right: 20px; }
+.trial details { display: inline-block; }
+.trial details[open] { display: block; margin-top: 8px; }
+.trial iframe { display: block; width: 100%; height: clamp(450px, 78vh, 860px); margin-top: 10px; border: 1px solid var(--line); border-radius: var(--corner); }
+
+.parts { margin-bottom: 24px; padding: 10px 16px; border: 1px solid var(--line); border-radius: var(--corner); font-size: 15px; }
+.parts summary { color: var(--ink); }
+.parts ul { margin-top: 8px; columns: 2; column-gap: 32px; }
+.parts li { margin: 0 0 4px; break-inside: avoid; }
+.parts a { color: var(--soft); text-decoration: none; }
+.parts a:hover { color: var(--ink); text-decoration: underline; }
+.parts code { background: none; padding: 0; color: inherit; }
+.next { display: flex; justify-content: space-between; gap: 24px; margin-top: 56px; padding-top: 18px; border-top: 1px solid var(--line); }
+.next a { text-decoration: none; }
+.next a:hover { text-decoration: underline; }
+.next a:last-child { text-align: right; }
+.next a span { display: block; font-size: 14px; color: var(--soft); }
+main > footer { margin-top: 28px; font-size: 14px; color: var(--soft); }
+main > footer a { color: var(--soft); }
+
+@media (max-width: 860px) {
+  .page { display: block; }
+  .menu > summary { display: block; padding: 12px 0; color: var(--ink); }
+  .menu { position: static; max-height: none; border-bottom: 1px solid var(--line); }
+  .menu nav { padding: 4px 0 20px; }
+  main { padding-top: 24px; }
+  .docbar { position: static; }
+  html { scroll-padding-top: 12px; }
+}
+@media (max-width: 480px) { .docbar { column-gap: 8px; } .docbar .to { margin-right: auto; } .docbar .to:last-of-type { display: none; } /* the code is at the bottom too */ .parts ul { columns: 1; } }
+@media print {
+  .head, .menu, .parts, .next, footer, button { display: none; }
+  .page { display: block; }
+  p code, li code, td code, th code { background: none; }
+}
+@media (max-width: 400px) { math { font-size: 0.98em; } } /* a long formula in a line does not break */

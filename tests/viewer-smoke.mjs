@@ -1,6 +1,6 @@
 // Smoke test of hydro-view.mjs in Node with a minimal DOM stand-in: no WebGL, so the CPU projection path runs.
 // It loads the default scenario, binds the controls, paints every panel mode, both views and the light-travel
-// mode, and checks the light curve fills in. Usage: node tests/viewer-smoke.mjs
+// mode, checks the light curve fills in, and that a link's settings are kept. Usage: node tests/viewer-smoke.mjs
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 
@@ -40,5 +40,10 @@ for (const view of ['face', 'edge']) for (const right of ['energy', 'photosphere
   results.push(`${view}/${right}/${light ? 'retarded' : 'instant'}`);
 }
 assert.ok(views[0].ctx.calls.drawImage > 0);
+// A link: what it asks for is set and named again by changes(), and what no control offers counts for nothing.
+const asked = {scenario: 'offaxis', view: 'edge', right: 'photosphere', light: '1', flow: '1', zoom: '2', cExp: '0'};
+const linked = await makeHydro(asked), again = Object.fromEntries(Object.entries(linked.changes()).map(([k, v]) => [k, typeof v === 'boolean' ? String(+v) : String(v)]));
+assert.deepEqual(again, asked);
+assert.deepEqual((await makeHydro({scenario: 'none', view: 'above', right: '__proto__', zoom: '40', contrast: 'x', cExp: '-1', light: 'yes'})).changes(), {});
 await new Promise(r => setTimeout(r, 4000));
 console.log({modes: results.length, duration: scene.duration, drawImage: views[0].ctx.calls.drawImage, renders});

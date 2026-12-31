@@ -1,0 +1,178 @@
+/* Academic: the plain page of a physicist who writes software, set with care, and laid out as one table. It takes the whole window. Each part of the labs is a row: its name and what it is
+   about at the left, its labs at the right in cells that share their lines, so that as many labs as can be are in sight at once. No bands, shadows, tints or rounded cards.
+     Type    28 the kit's name, 18 a heading, 16 text, 14 the name of a lab. One typeface, and bold is for headings alone.
+     Space   steps of 4: 8 inside a cell, 12 beside a name, 20 at the edges of the page.
+     Links   blue and underlined, all of them, as a browser draws them.
+   The rules stand in every page, and each asks for data-look on <html>, which dressed() in parts.mjs sets. In a lab nothing moves, and the picture keeps its colours, since they mean something there. */
+:root[data-look="academic"][data-look], [data-look="academic"][data-look] [data-kit] { --prose: Arial, Helvetica, sans-serif; --serif: "Times New Roman", Times, serif; --sans: var(--prose); --heading: var(--prose); --ui-font: var(--prose); --preview-font: var(--prose); --academic-font: var(--prose); --corner: 0px; --kit: var(--ink); } /* every name that a kit has for its type; the serif is left for formulas */
+[data-kit][data-look="academic"][data-look], [data-look="academic"][data-look] [data-kit] { --accent: var(--ink); } /* ThermoKit's labs have the colour of heat under that name */
+:root[data-look="academic"][data-look] { --chosen: #d0d0d0; --button: #f4f4f4; --rule: #9a9a9a; --link: #0033bb; --seen: #61308f; }
+:root[data-look="academic"][data-look][data-theme="dark"] { --chosen: #5a5a5a; --button: #262626; --rule: #6a6a6a; --link: #8fb6f2; --seen: #c0a6e2; }
+:root[data-look="academic"][data-look]:not([data-contrast="true"]) { --paper: #ffffff; --ink: #000000; --text: #000000; --strong: #000000; --soft: #444444; --line: #d8d8d8; --edge: #8a8a8a; --well: #ffffff; --panel: #ffffff; --code: #f2f2f2; }
+:root[data-look="academic"][data-look][data-theme="dark"]:not([data-contrast="true"]) { --paper: #000000; --ink: #dedede; --text: #dedede; --strong: #ffffff; --soft: #a8a8a8; --line: #333333; --edge: #757575; --well: #000000; --panel: #000000; --code: #242424; }
+[data-look="academic"][data-look] :is(body, .below, h1, h2, h3, button, input, select, textarea, .figure b, .slide b) { font-family: var(--prose); }
+[data-look="academic"][data-look] :is(h1, h2, h3) { font-weight: bold !important; letter-spacing: 0 !important; }
+[data-look="academic"][data-look] :is(fieldset, details, dialog, table, pre, code, video, img, iframe, canvas, .card, .picture, .filters, .view) { border-radius: 0 !important; }
+/* Links. A card is one link, and only its name looks like it. */
+[data-look="academic"][data-look] a:not(.card):not(.skip):not([aria-current]):not(h2 > [href^="#"]):not(h3 > [href^="#"]), [data-look="academic"][data-look] .card h3 { color: var(--link) !important; text-decoration: underline; text-decoration-color: currentcolor; text-decoration-thickness: 1px; text-underline-offset: 0.14em; }
+[data-look="academic"][data-look] a:not(.card):not(.skip):not([aria-current]):not(h2 > [href^="#"]):not(h3 > [href^="#"]):visited, [data-look="academic"][data-look] .card:visited h3 { color: var(--seen) !important; }
+/* ThermoKit's scale of heat is a picture, and stays. Grey buttons, and the browser's own boxes and sliders, as large as the kit has them. What is chosen is darker. */
+[data-look="academic"][data-look] :is(select, input:not([type="hidden"]):not([id="thermal-key"])) { appearance: auto; color: revert; background: revert; border: revert; border-radius: revert; box-shadow: none; accent-color: var(--link) !important; }
+[data-look="academic"][data-look] :is(select, input:is([type="search"], [type="text"], [type="number"], :not([type]))):not([id="thermal-key"]):not([hidden]) { color: var(--ink); background-color: var(--paper); border: 1px solid var(--edge); border-radius: 3px !important; }
+[data-look="academic"][data-look] input[type="range"]:not([id="thermal-key"])::-webkit-slider-runnable-track { all: revert; }
+[data-look="academic"][data-look] input[type="range"]:not([id="thermal-key"])::-webkit-slider-thumb { all: revert; }
+[data-look="academic"][data-look] input[type="range"]:not([id="thermal-key"])::-moz-range-track { all: revert; }
+[data-look="academic"][data-look] input[type="range"]:not([id="thermal-key"])::-moz-range-progress { all: revert; }
+[data-look="academic"][data-look] input[type="range"]:not([id="thermal-key"])::-moz-range-thumb { all: revert; }
+[data-look="academic"][data-look] :is(button:not(.tool):not(.look):not([role="link"]), .choice label span) { color: var(--ink) !important; font-weight: normal; background-image: none !important; background-color: var(--button) !important; border: 1px solid var(--edge) !important; border-radius: 3px !important; box-shadow: none !important; }
+[data-look="academic"][data-look] :is(button[aria-pressed="true"]:not(.tool):not(.look), button[aria-selected="true"]:not(.tool):not(.look), .choice :checked + span) { background-color: var(--chosen) !important; }
+[data-look="academic"][data-look] button#credits { padding: 0 12px; text-decoration: none; } /* a link in ThermoKit's own style */
+[data-look="academic"][data-look] button:disabled { color: var(--edge) !important; }
+/* The bar over a lab and over the documentation. */
+[data-look="academic"][data-look] .labbar { background: var(--paper); border-bottom: 1px solid var(--rule); }
+[data-look="academic"][data-look] .labbar :is(.look, .tool) { background: none; }
+[data-look="academic"][data-look] .labbar .tool[aria-pressed="true"] { background: var(--chosen); }
+/* The menus: a box to tick, or a round one where one alone can be chosen. */
+[data-look="academic"][data-look] :is(.filters, .view) { border: 1px solid var(--edge); box-shadow: none; }
+[data-look="academic"][data-look] :is(.filters, .view) .its { gap: 2px 16px; }
+[data-look="academic"][data-look] :is(.filters, .view) label { display: flex; align-items: center; gap: 5px; min-height: 26px; cursor: pointer; }
+[data-look="academic"][data-look] :is(.filters, .view) label input { position: static; width: auto; height: auto; opacity: 1; }
+[data-look="academic"][data-look] :is(.filters, .view) label span { min-height: 0; margin: 0; padding: 0; color: var(--ink); background: none; border: 0; outline: 0; }
+[data-look="academic"][data-look] :is(.filters, .view) .which { color: var(--ink); }
+@media (pointer: coarse) { [data-look="academic"][data-look] :is(.filters, .view) label { min-height: 40px; } }
+@media (max-width: 500px) { /* the five levels of graphics in one row */
+  [data-look="academic"][data-look] .view.levels { padding: 14px 10px 4px; }
+  [data-look="academic"][data-look] .view.levels .its { gap: 2px 6px; }
+  [data-look="academic"][data-look] .view.levels label input { width: 13px; height: 13px; } /* some browsers draw them wider */
+}
+@media (max-width: 350px) {
+  [data-look="academic"][data-look] .view.levels { padding: 14px 8px 4px; }
+  [data-look="academic"][data-look] .view.levels .its { gap: 2px 4px; }
+  [data-look="academic"][data-look] .view.levels label { gap: 3px; }
+}
+[data-look="academic"][data-look] .filters .clear { padding: 0 14px !important; text-decoration: none; }
+/* A front page: its name, what the kit does and what checks it, with the film at the right. */
+[data-look="academic"][data-look] body:not([data-demo]) { --gutter: 20px; font-size: 16px; line-height: 1.4; }
+@media (max-width: 640px) { [data-look="academic"][data-look] body:not([data-demo]) { --gutter: 12px; } }
+[data-look="academic"][data-look] :is(.top, .front):not(.labbar) { display: block; max-width: none; margin: 0; padding: 20px var(--gutter) 0 !important; }
+[data-look="academic"][data-look] :is(.top, .front):not(.labbar) h1 { margin: 0; font-size: 28px; line-height: 32px; color: var(--ink); }
+[data-look="academic"][data-look] :is(.top, .front) p { max-width: 46em; margin: 12px 0 0 !important; font-size: 16px; line-height: 1.4; color: var(--ink); }
+[data-look="academic"][data-look] .open svg { display: none; }
+[data-look="academic"][data-look] :is(.top > .motion, .front .all) { justify-self: start; min-height: 28px; margin: 12px 0 0 !important; padding: 0 10px; font-size: 14px; }
+[data-look="academic"][data-look] figure#intro { align-self: start; width: 100%; max-width: 320px; margin: 16px 0 0; padding: 8px; border: 1px solid var(--rule); }
+[data-look="academic"][data-look] figure#intro video { mask: none; }
+[data-look="academic"][data-look] figure#intro .over { justify-content: center; margin-top: 6px; font-size: 14px; line-height: 20px; }
+[data-look="academic"][data-look] figure#intro .over button { min-height: 24px; padding: 0 8px; font: 14px var(--prose); }
+[data-look="academic"][data-look] figure#intro .over a { min-height: 0; padding: 0; border: 0; font: inherit; text-decoration: underline; }
+@media (max-width: 699.98px) { [data-look="academic"][data-look] figure#intro { max-width: none; } }
+@media (min-width: 700px) {
+  [data-look="academic"][data-look] :is(.top, .front):has(figure#intro) { display: grid; max-width: none; margin-inline: 0; grid-template-columns: minmax(0, 1fr) min(320px, 38vw); grid-template-rows: auto auto auto auto 1fr; gap: 0 32px; }
+  [data-look="academic"][data-look] :is(.top, .front):has(figure#intro) > :not(figure) { grid-column: 1; grid-row: auto; }
+  [data-look="academic"][data-look] :is(.top, .front) > figure#intro { grid-column: 2; grid-row: 1 / -1; margin: 0; }
+}
+[data-look="academic"][data-look] .checks { display: block; max-width: none; margin: 12px 0 0 !important; padding: 0; }
+[data-look="academic"][data-look] .checks li { display: inline-block; margin-right: 24px; }
+[data-look="academic"][data-look] .checks :is(a, b, span) { display: inline; font: inherit; color: inherit; }
+[data-look="academic"][data-look] .checks a:hover span { text-decoration: inherit; }
+[data-look="academic"][data-look] :is(.top, .front, .moved) + .head { margin-top: 12px; }
+[data-look="academic"][data-look] .head:not(.labbar) { position: relative; align-items: center; max-width: none; min-height: 44px; background: none; border: 0; }
+[data-look="academic"][data-look] .head:not(.labbar) .look { background: none; }
+[data-look="academic"][data-look] .head:not(.labbar) .kinds a { font-size: 16px; }
+[data-look="academic"][data-look] .find { gap: 6px; }
+[data-look="academic"][data-look] .find :is(input[type="search"], .open) { min-height: 28px; font-size: 14px; }
+[data-look="academic"][data-look] .find input[type="search"] { padding: 0 8px; }
+[data-look="academic"][data-look] .find .open b { min-width: 0; padding: 0; color: inherit; background: none; font-size: inherit; }
+[data-look="academic"][data-look] .found:not([hidden]) { max-width: none; margin: 0; padding: 0 0 12px; }
+/* The table. A row is a part of the labs, and a cell is a lab. The lines of neighbours lie on one another, so that each is one line. */
+[data-look="academic"][data-look] .labs { margin: 4px var(--gutter) 0; }
+[data-look="academic"][data-look] .labs section:not([hidden]) { max-width: none; margin: -1px 0 0; padding: 0; border: 1px solid var(--rule); overflow: clip; }
+[data-look="academic"][data-look] :is(.labs section, .kit) :focus-visible { outline-offset: -3px; }
+[data-look="academic"][data-look] :is(.related h2, .more h2) { max-width: none; margin: 0; padding: 28px var(--gutter) 0; font-size: 18px; line-height: 24px; color: var(--ink); border: 0; }
+[data-look="academic"][data-look] .labs section > h2 { max-width: none; margin: 0; padding: 10px 12px 0; font-size: 18px; line-height: 22px; color: var(--ink); border: 0; }
+[data-look="academic"][data-look] .labs section > p { max-width: none; margin: 4px 0 0; padding: 0 12px 10px; font-size: 14px; line-height: 19px; color: var(--ink); }
+[data-look="academic"][data-look] :is(.grid, .labs[data-show] .grid) { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(44%, 156px), 1fr)); gap: 0; max-width: none; margin: 12px var(--gutter) 0; padding: 0; }
+[data-look="academic"][data-look] .labs[data-show] .grid { margin: 0 -1px -1px 0; border-top: 1px solid var(--rule); }
+[data-look="academic"][data-look] .labs[data-show="small"] .grid { grid-template-columns: repeat(auto-fill, minmax(min(28%, 108px), 1fr)); }
+[data-look="academic"][data-look] .labs[data-show="large"] .grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+@media (min-width: 860px) {
+  [data-look="academic"][data-look] .labs section:not([hidden]):has(> h2:not([hidden])):has(> .grid) { display: grid; grid-template-columns: 204px minmax(0, 1fr); grid-template-rows: auto 1fr; }
+  [data-look="academic"][data-look] .labs section > :is(h2, p) { grid-column: 1; }
+  [data-look="academic"][data-look] .labs[data-show] section > .grid { grid-column: 2; grid-row: 1 / -1; align-content: stretch; border-top: 0; }
+  [data-look="academic"][data-look] .labs[data-show] section > h2:not([hidden]) ~ .grid { border-left: 1px solid var(--rule); }
+}
+[data-look="academic"][data-look] :is(.grid li, .kit li) { max-width: none; margin: -1px 0 0 -1px; padding: 8px; border: 1px solid var(--rule); }
+[data-look="academic"][data-look] :is(.grid, .labs[data-show] .grid) .card { display: block; margin: 0; padding: 0; border: 0; background: none; }
+[data-look="academic"][data-look] .picture { border: 0; }
+[data-look="academic"][data-look] .picture::after { display: none; }
+[data-look="academic"][data-look] .card h3 { font-weight: normal !important; }
+[data-look="academic"][data-look] :is(.grid, .labs[data-show] .grid, .kit) .card h3 { margin: 6px 0 0 !important; font-size: 14px !important; line-height: 18px !important; text-align: center; }
+[data-look="academic"][data-look] .labs[data-show="small"] .grid li { padding: 5px; }
+[data-look="academic"][data-look] .labs[data-show="small"] .grid .card h3 { font-size: 12px !important; line-height: 15px !important; }
+[data-look="academic"][data-look] :is(.grid, .labs[data-show] .grid) .card p { display: none; margin: 4px 0 0; font-size: 14px; line-height: 19px; color: var(--ink); }
+[data-look="academic"][data-look] .labs[data-show="large"] .grid .card p { display: block; }
+[data-look="academic"][data-look] .labs[data-show="large"] .grid .card h3 { font-size: 16px !important; line-height: 20px !important; }
+[data-look="academic"][data-look] .labs .when { margin: 3px 0 0; font-size: 12px; line-height: 16px; text-align: center; color: var(--soft); }
+/* As a list: one lab to a line, its picture, then its name and what it does. */
+[data-look="academic"][data-look] .labs[data-show="list"] .grid { --wide: 96px; grid-template-columns: minmax(0, 1fr); }
+[data-look="academic"][data-look] .labs[data-show="list"] .grid li { padding: 5px 8px; }
+[data-look="academic"][data-look] .labs[data-show="list"] .grid .card { position: relative; align-content: center; min-height: calc(var(--wide) * 0.625); padding-left: calc(var(--wide) + 14px); }
+[data-look="academic"][data-look] .labs[data-show="list"] .grid .card .picture { position: absolute; left: 0; top: 0; width: var(--wide); margin: 0; }
+[data-look="academic"][data-look] .labs[data-show="list"] .grid .card :is(h3, p) { display: inline; margin: 0 !important; font-size: 16px !important; line-height: 1.4 !important; text-align: left; }
+[data-look="academic"][data-look] .labs[data-show="list"] .grid .card h3::after { content: ""; display: inline-block; width: 0.7em; }
+[data-look="academic"][data-look] .labs[data-show="list"] .when { margin: 0 0 0 calc(var(--wide) + 14px); text-align: left; }
+/* Physics Kits is the same table: a kit to a row, and four of its labs. */
+[data-look="academic"][data-look] .kit { display: block; max-width: none; margin: -1px var(--gutter) 0; padding: 0; border: 1px solid var(--rule); overflow: clip; }
+[data-look="academic"][data-look] .kit:first-of-type { margin-top: 4px; border-top: 1px solid var(--rule); }
+[data-look="academic"][data-look] .kit .about { max-width: none; padding: 10px 12px; }
+[data-look="academic"][data-look] .kit h2 { margin: 0; padding: 0; font-size: 18px; line-height: 22px; }
+[data-look="academic"][data-look] .kit :is(p, .links) { max-width: 46em; margin: 6px 0 0; font-size: 14px; line-height: 19px; color: var(--ink); }
+[data-look="academic"][data-look] .kit .subject { margin: 0; }
+[data-look="academic"][data-look] .kit .checked, [data-look="academic"][data-look] .kit .checked a { font-size: 14px; color: var(--ink); }
+[data-look="academic"][data-look] .kit .links { gap: 0 16px; }
+[data-look="academic"][data-look] .kit ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin: 0 -1px -1px 0; padding: 0; border-top: 1px solid var(--rule); }
+@media (min-width: 860px) { [data-look="academic"][data-look] .kit { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 0; align-items: stretch; } [data-look="academic"][data-look] .kit ul { border-top: 0; border-left: 1px solid var(--rule); } }
+@media (max-width: 640px) { [data-look="academic"][data-look] .kit ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } [data-look="academic"][data-look] .kit li:nth-child(4) { display: block; } }
+[data-look="academic"][data-look] .finding .kit { display: none; } /* a search has its list below */
+[data-look="academic"][data-look] .kit .soon { margin: 10px 12px; padding: 0; border: 0; }
+[data-look="academic"][data-look] :is(.every, .more, .end) { max-width: none; margin-inline: 0; padding-inline: var(--gutter); }
+[data-look="academic"][data-look] .more :is(h2, p) { padding-inline: 0; }
+[data-look="academic"][data-look] .every summary { font: bold 18px/24px var(--prose); }
+/* GRKit's films, and SRKit's library and what it says of the Navigator. */
+[data-look="academic"][data-look] .moved { max-width: none; margin: 16px var(--gutter) 0; padding: 6px 12px; border: 1px solid var(--rule); font-size: 16px; }
+[data-look="academic"][data-look] .library { max-width: 1120px; margin: 0; padding: 0 var(--gutter) 20px; }
+[data-look="academic"][data-look] .library > section { padding-top: 28px; }
+[data-look="academic"][data-look] .library > section > :is(h2, p) { margin-inline: 0; padding-inline: 0; font-size: 16px; line-height: 1.4; color: var(--ink); }
+[data-look="academic"][data-look] .library > section > p { max-width: 46em; margin-top: 8px; }
+[data-look="academic"][data-look] :is(.library > section > h2, .films h2) { margin: 0; padding: 0; font-size: 18px; line-height: 24px; }
+[data-look="academic"][data-look] .films { max-width: 1120px; margin: 28px 0 0; padding: 0 var(--gutter) 20px; border: 0; }
+[data-look="academic"][data-look] .films h2:not(:first-child) { margin-top: 28px; }
+[data-look="academic"][data-look] .films figcaption :is(h2, h3) { margin: 0; font-size: 16px; }
+[data-look="academic"][data-look] .films figcaption { padding-top: 8px; font-size: 14px; line-height: 20px; color: var(--ink); }
+/* The bottom of a page. */
+[data-look="academic"][data-look] .related { max-width: none; padding: 0 0 12px; }
+[data-look="academic"][data-look] .related .grid { grid-template-columns: repeat(auto-fill, 172px); padding: 1px 0 0 1px; }
+[data-look="academic"][data-look] .read-more { max-width: none; padding-inline: var(--gutter); }
+[data-look="academic"][data-look] .below .related h2 { font-size: 18px !important; }
+[data-look="academic"][data-look] .kits { max-width: none; margin: 28px var(--gutter) 0; padding: 12px 0 24px; font-size: 16px; background: none; border: 0; border-top: 1px solid var(--rule); }
+[data-look="academic"][data-look] .kits :is(nav, p) { max-width: none; }
+/* The documentation: its pages at the left behind a line, and the text beside it. */
+[data-look="academic"][data-look] .docbar { position: static; }
+[data-look="academic"][data-look] .page { gap: 0; max-width: none; margin: 0; padding: 0 var(--gutter) 0; }
+[data-look="academic"][data-look] .page main { max-width: 980px; padding: 20px 0 32px; font-size: 16px; line-height: 1.45; }
+[data-look="academic"][data-look] .page h1 { margin: 0 0 12px; font-size: 28px; line-height: 32px; color: var(--ink); }
+[data-look="academic"][data-look] .page main h2 { margin: 28px 0 8px; padding: 0; font-size: 18px; line-height: 24px; border: 0; }
+[data-look="academic"][data-look] .page main h3 { margin: 20px 0 6px; font-size: 16px; line-height: 22px; }
+[data-look="academic"][data-look] .page main .starts h3 { margin: 0; }
+[data-look="academic"][data-look] .page main .starts { gap: 0; padding: 1px 0 0 1px; }
+[data-look="academic"][data-look] .page main .starts section { margin: -1px 0 0 -1px; padding: 10px 12px; border-color: var(--rule); }
+[data-look="academic"][data-look] .page main :is(p, ul, ol, pre, .table) { margin-bottom: 14px; }
+[data-look="academic"][data-look] .page main > :is(p, ul, ol) { max-width: 46em; }
+[data-look="academic"][data-look] .page main > p:has(> img, > .drawn) { max-width: none; }
+[data-look="academic"][data-look] .page main :is(th, td) { padding: 4px 8px; border: 1px solid var(--rule); }
+[data-look="academic"][data-look] .menu { font-size: 14px; background: none; }
+[data-look="academic"][data-look] .menu h2 { margin: 0; padding: 0 0 2px; font-size: 14px; line-height: 19px; color: var(--ink); }
+[data-look="academic"][data-look] .menu ul { margin-bottom: 12px; padding: 0; }
+[data-look="academic"][data-look] .menu li { margin: 0; }
+[data-look="academic"][data-look] .menu li a { padding: 1px 0; border: 0; line-height: 19px; }
+[data-look="academic"][data-look] .menu li a[aria-current] { color: var(--ink); font-weight: bold; }
+@media (min-width: 860.02px) { [data-look="academic"][data-look] .menu { position: static; align-self: stretch; max-height: none; overflow: visible; border: 0; border-right: 1px solid var(--rule); } [data-look="academic"][data-look] .menu nav { padding: 24px 12px 24px 0; } [data-look="academic"][data-look] .page { grid-template-columns: 216px minmax(0, 1fr); } [data-look="academic"][data-look] .page main { padding-left: 28px; } }

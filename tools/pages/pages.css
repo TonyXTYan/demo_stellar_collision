@@ -1,0 +1,223 @@
+/* The pages of the Physics Kits: what all of them share on top of a kit's own style sheet. The colours are the kit's variables, but for one accent
+   for each kit, on the page of the kit or on a part of another page. The accent is for the page alone, and never goes into a picture, where a colour means something in the physics. */
+[data-kit] { --accent: #b9a7ff; }
+[data-kit][data-theme="light"], [data-theme="light"] [data-kit] { --accent: #6247c7; }
+[data-kit="SRKit"] { --accent: #86b6ff; }
+[data-kit="SRKit"][data-theme="light"], [data-theme="light"] [data-kit="SRKit"] { --accent: #1c5fbf; }
+[data-kit="GRKit"] { --accent: #f0b85a; }
+[data-kit="GRKit"][data-theme="light"], [data-theme="light"] [data-kit="GRKit"] { --accent: #8a5a00; }
+[data-kit="EMKit"] { --accent: #5fd0be; }
+[data-kit="EMKit"][data-theme="light"], [data-theme="light"] [data-kit="EMKit"] { --accent: #0a7263; }
+[data-kit="ThermoKit"] { --accent: #ff9b80; }
+[data-kit="ThermoKit"][data-theme="light"], [data-theme="light"] [data-kit="ThermoKit"] { --accent: #b0401d; }
+[data-kit="CMKit"] { --accent: #a9cf6e; }
+[data-kit="CMKit"][data-theme="light"], [data-theme="light"] [data-kit="CMKit"] { --accent: #49690f; }
+[data-kit="MathKit"] { --accent: #f29ac4; }
+[data-kit="MathKit"][data-theme="light"], [data-theme="light"] [data-kit="MathKit"] { --accent: #a12a68; }
+[data-kit="PhysicsKits"], [data-kit="PhysicsKits"][data-theme="light"] { --accent: var(--ink); }
+.top h1 { color: var(--accent); }
+
+/* --- the bar over a lab --- */
+.labbar { align-items: center; gap: 2px; padding-right: calc(var(--gutter) - 12px); }
+.labbar .all { display: flex; align-items: center; gap: 6px; min-height: 48px; margin-right: auto; padding: 0 12px 0 calc(var(--gutter) - 6px); color: var(--ink); text-decoration: none; white-space: nowrap; }
+@media (hover: hover) { .labbar .all:hover { color: var(--accent); } }
+.labbar .all svg { width: 20px; height: 20px; }
+.labbar svg { flex: none; fill: none; stroke: currentcolor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.labbar .all i { font-style: normal; }
+.read { display: flex; align-items: center; gap: 7px; min-height: 44px; padding: 0 10px; color: var(--soft); font-size: 15px; text-decoration: none; white-space: nowrap; }
+.read:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 0.25em; }
+.read svg { display: none; width: 20px; height: 20px; }
+@media (max-width: 760px) {
+  /* All of the row has to fit a phone: the links to read more become small, and the way back says only the kit. */
+  .labbar .all i, .labbar .read:not(.lean) span { display: none; }
+  .labbar .read svg { display: block; }
+  .labbar .read { justify-content: center; min-width: 40px; padding: 0 6px; }
+}
+@media (max-width: 420px) {
+  .labbar .tool, .labbar .look { width: 40px; min-width: 40px; }
+  .labbar .all { padding-right: 4px; }
+}
+.labbar .told { overflow: hidden; color: var(--soft); font-size: 14px; white-space: nowrap; text-overflow: ellipsis; }
+.labbar .tool { display: grid; place-items: center; flex: none; width: 44px; min-height: 44px; padding: 0; color: var(--soft); background: none; border: 0; }
+.labbar .tool[hidden] { display: none; }
+.labbar .tool svg { width: 20px; height: 20px; }
+.labbar .tool:hover { color: var(--ink); }
+.labbar .tool[aria-pressed="true"] { color: var(--accent); background: none; }
+.labbar .look { padding: 0; width: 44px; min-height: 44px; }
+/* What only some labs have, in words: a guide, scenes, files to save. It stands in the bar, before the tools, and where there is no room for it lab.js puts it in a row under the bar. */
+.own { display: flex; flex: none; align-items: center; gap: 2px; }
+.own .word { display: flex; align-items: center; flex: none; width: auto; min-width: 0; min-height: 44px; margin: 0; padding: 0 10px; color: var(--soft); background: none; border: 0; border-radius: var(--corner); font: inherit; font-size: 15px; text-decoration: none; white-space: nowrap; cursor: pointer; }
+.own .word:hover { color: var(--ink); background: none; text-decoration: underline; text-underline-offset: 0.25em; }
+.labbar + .own { flex: 1 1 auto; flex-wrap: wrap; padding: 0 calc(var(--gutter) - 10px); border-bottom: 1px solid var(--line); }
+.labbar :focus-visible, .own :focus-visible, .find :focus-visible { outline-offset: -3px; }
+/* Where to read more, under a lab. */
+.read-more { max-width: 1500px; margin: 0 auto; padding: 24px var(--gutter) 4px; font-size: 16px; }
+.read-more dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 10px 28px; margin: 0; }
+.read-more dt { color: var(--soft); }
+.read-more dd { margin: 0; max-width: 78ch; text-align: left; }
+.read-more small { color: var(--soft); font-size: 14px; }
+@media (max-width: 640px) { .read-more dl { grid-template-columns: minmax(0, 1fr); gap: 2px; } .read-more dd { margin-bottom: 12px; } }
+/* Its settings hidden, a lab's picture has the whole window under the bar. */
+.split.bare { display: block; }
+.split.bare > .stage { height: calc(100svh - var(--head)); border-bottom: 0; }
+.split.bare > .beside { display: none; }
+
+/* --- the short film beside a kit's name --- */
+#intro { position: relative; align-self: center; width: 100%; max-width: 420px; margin: 0; }
+#intro video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: contain; background: #000; border-radius: var(--corner); cursor: pointer; }
+#intro .over { display: flex; gap: 8px; margin-top: 8px; } /* under the film, so that nothing of it is covered */
+#intro .over :is(button, a) { display: inline-flex; align-items: center; min-height: 34px; padding: 0 12px; font-size: 14px; color: var(--ink); text-decoration: none; background: none; border: 1px solid var(--line); border-radius: var(--corner); }
+#intro .over :is(button, a):hover { border-color: var(--soft); }
+#intro .over [hidden] { display: none; }
+/* What checks the kit, in numbers, under its summary. */
+.checks { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 10px 24px; max-width: 640px; margin: 0; padding: 0; list-style: none; }
+.checks a { display: block; color: var(--soft); font-size: 14px; line-height: 1.35; text-decoration: none; }
+.checks b { display: block; color: var(--accent); font: 500 1.5rem/1.2 var(--serif); font-variant-numeric: lining-nums; }
+.checks a:hover span { color: var(--ink); text-decoration: underline; text-underline-offset: 0.2em; }
+@media (max-width: 900px) { .checks { gap: 14px; } .checks a { font-size: 13px; } .checks b { font-size: 1.35rem; } }
+.top:has(#intro) { grid-template-columns: minmax(0, 1fr) minmax(0, 420px); grid-template-rows: 1fr auto auto auto auto 1fr; gap: 0 40px; max-width: 1500px; margin-inline: auto; padding-block: 20px; }
+.top:has(#intro) > :nth-child(1) { grid-row: 2; }
+.top:has(#intro) > p { grid-row: 3; margin-top: 10px; }
+.top:has(#intro) > .checks { grid-row: 4; margin-top: 14px; }
+.top:has(#intro) > .motion { grid-row: 5; justify-self: start; align-self: start; margin-top: 14px; }
+.top > #intro { grid-column: 2; grid-row: 1 / -1; }
+/* In a window of middle size the film stays small, so that the labs are in sight. */
+@media (min-width: 601px) and (max-width: 900px) {
+  .top:has(#intro) { grid-template-columns: minmax(0, 1fr) minmax(0, 38%); gap: 0 28px; }
+}
+@media (max-width: 600px) {
+  .top:has(#intro) { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; padding-block: 16px 14px; }
+  .top:has(#intro) > :nth-child(n) { grid-row: auto; }
+  .top > #intro { grid-column: 1; grid-row: auto; margin-top: 14px; max-width: none; }
+}
+@media (pointer: coarse) { #intro .over :is(button, a) { min-height: 44px; } }
+
+/* The menu behind the circle: colours and style. */
+.view { position: fixed; z-index: 9; padding: 14px 16px 4px; font: 15px/1.4 var(--sans, sans-serif); color: var(--ink); background: var(--paper); border: 1px solid var(--edge); border-radius: var(--corner); box-shadow: 0 12px 32px rgb(0 0 0 / 0.35); }
+.view[hidden] { display: none; }
+.view .row { display: grid; grid-template-columns: 70px auto; margin: 0 0 12px; }
+.view .which { align-self: center; color: var(--soft); font-size: 14px; }
+.view .its { display: flex; }
+.view label { position: relative; }
+.view input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.view label span { display: flex; align-items: center; min-height: 34px; padding: 0 13px; font-size: 14px; white-space: nowrap; border: 1px solid var(--line); margin-left: -1px; }
+.view label:first-child span { border-radius: var(--corner) 0 0 var(--corner); }
+.view label:last-child span { border-radius: 0 var(--corner) var(--corner) 0; }
+.view :checked + span { color: var(--paper); background: var(--ink); border-color: var(--ink); }
+.view :focus-visible + span { outline: 2px solid var(--strong, var(--ink)); outline-offset: 2px; }
+@media (pointer: coarse) { .view label span { min-height: 44px; } }
+.view .row[hidden] { display: none; }
+.view .level { contain: inline-size; margin: -4px 0 12px 70px; color: var(--soft); font-size: 13px; text-wrap: pretty; } /* as wide as the rows make the menu, whatever it says */
+.view .row[hidden] + .level { margin: 0 0 12px; }
+@media (max-width: 500px) { .view { max-width: calc(100vw - 16px); } }
+/* Five levels of graphics are the widest row: on a phone each row then has its name above it. A menu without them stays as it is anywhere. */
+@media (max-width: 500px) {
+  .view.levels .row { grid-template-columns: auto; gap: 4px; }
+  .view.levels .its { flex-wrap: wrap; }
+  .view.levels label span { padding: 0 9px; font-size: 13px; }
+  .view.levels .level { margin-left: 0; min-height: 2.8em; } /* two lines, so that the menu stays as high with a shorter sentence */
+}
+@media (max-width: 350px) { .view.levels label span { padding: 0 6px; font-size: 12px; } } /* so that the five still stand in one row */
+
+/* --- a front page: search and filters --- */
+.find { flex: 1; display: flex; align-items: center; gap: 8px; min-width: 0; padding: 6px 0 6px var(--gutter); }
+.find[hidden] { display: none; }
+.find input[type="search"] { flex: 1 1 200px; max-width: 340px; min-height: 36px; padding: 0 12px; font: inherit; font-size: 15px; color: var(--ink); background: var(--well); border: 1px solid var(--line); border-radius: var(--corner); -webkit-appearance: none; appearance: none; }
+.find input::placeholder { color: var(--soft); opacity: 1; }
+.find :is(input[type="search"], .open):hover { border-color: var(--soft); }
+.find .open { display: flex; align-items: center; gap: 8px; flex: none; min-height: 36px; padding: 0 12px; font-size: 15px; background: none; border: 1px solid var(--line); white-space: nowrap; }
+.find .open svg { width: 18px; height: 18px; fill: none; stroke: currentcolor; stroke-width: 1.7; stroke-linecap: round; }
+.find .open.on { border-color: var(--accent); }
+.find .open b { min-width: 20px; padding: 0 5px; font-size: 13px; font-weight: 600; line-height: 20px; text-align: center; color: var(--paper); background: var(--accent); border-radius: 10px; }
+.find .open b[hidden] { display: none; }
+.head .find ~ .kinds { flex: 0 0 auto; padding-left: 20px; }
+/* The panel with the filters, over the page. */
+.filters { position: absolute; top: calc(100% + 1px); left: var(--gutter); z-index: 3; width: min(700px, 100% - 2 * var(--gutter)); max-height: var(--room, 70vh); overflow-y: auto; padding: 14px 18px 0; background: var(--paper); border: 1px solid var(--edge); border-radius: var(--corner); box-shadow: 0 12px 32px rgb(0 0 0 / 0.35); }
+.filters[hidden] { display: none; }
+/* Not a fieldset with a legend: Safari lays those out by rules of its own, and put every button in the narrow column. */
+.filters .row { display: grid; grid-template-columns: 76px minmax(0, 1fr); margin: 0 0 12px; }
+.filters .which { padding: 6px 0 0; color: var(--soft); font-size: 14px; }
+.filters .its { display: flex; flex-wrap: wrap; gap: 6px; }
+.filters label { position: relative; }
+.filters label input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.filters label span { display: flex; align-items: center; gap: 6px; min-height: 32px; padding: 0 11px; font-size: 14px; white-space: nowrap; border: 1px solid var(--line); border-radius: 16px; }
+.filters label small { color: var(--soft); font-size: 12px; font-variant-numeric: tabular-nums; }
+.filters label:hover span { border-color: var(--soft); }
+.filters :checked + span { color: var(--paper); background: var(--ink); border-color: var(--ink); }
+.filters :checked + span small { color: inherit; }
+.filters :focus-visible + span { outline: 2px solid var(--strong, var(--ink)); outline-offset: 2px; }
+.filters .done { position: sticky; bottom: 0; display: flex; justify-content: space-between; gap: 12px; margin: 0 -18px; padding: 10px 18px; background: var(--paper); border-top: 1px solid var(--line); }
+.filters .done button { min-height: 36px; padding: 0 14px; font-size: 15px; }
+.filters .clear { background: none; border-color: transparent; padding-left: 0 !important; text-decoration: underline; text-underline-offset: 0.25em; }
+.filters .clear:disabled { visibility: hidden; }
+@media (max-width: 640px) {
+  .find { padding-right: 4px; }
+  .find input[type="search"] { flex-basis: 110px; max-width: none; }
+  .head .find ~ .kinds { display: none; } /* the same links are at the bottom */
+  .find .open .wide { display: none; }
+  .filters { left: 0; right: 0; width: auto; padding: 10px var(--gutter) 0; border-width: 0 0 1px; border-radius: 0; }
+  .filters .row { grid-template-columns: minmax(0, 1fr); margin-bottom: 10px; }
+  .filters .which { padding: 0 0 4px; }
+  .filters .its { gap: 6px 5px; }
+  .filters .done { margin: 0 calc(-1 * var(--gutter)); padding: 8px var(--gutter); }
+}
+@media (pointer: coarse) {
+  .find input[type="search"], .find .open { min-height: 44px; font-size: 16px; }
+  .filters label span { min-height: 38px; border-radius: 19px; }
+  .filters .done button { min-height: 44px; }
+}
+
+/* --- the list of labs --- */
+.labs [hidden] { display: none; }
+.labs section { padding: 36px 0 20px; }
+.labs section:first-of-type { padding-top: 28px; }
+.found { display: flex; align-items: center; gap: 12px; max-width: 1500px; margin: 0 auto; padding: 18px var(--gutter) 0; }
+.found button { flex: none; min-height: 34px; padding: 0 12px; }
+.labs section > h2, .labs section > p { max-width: 1500px; margin-inline: auto; padding: 0 var(--gutter); }
+.labs section > p { margin-top: 0.5em; }
+.labs[data-show="small"] .grid { grid-template-columns: repeat(auto-fill, minmax(min(46%, 180px), 1fr)); gap: 22px 18px; }
+.labs[data-show="small"] .card h3 { font-size: 1.05rem; margin-top: 8px; }
+.labs[data-show="small"] .card p { display: none; }
+.labs[data-show="large"] .grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 460px), 1fr)); }
+.labs[data-show="list"] .grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+.labs[data-show="list"] .card { display: grid; grid-template-columns: 112px minmax(0, 1fr); grid-template-rows: auto 1fr; gap: 0 18px; padding: 10px 0; border-top: 1px solid var(--line); border-radius: 0; }
+.labs[data-show="list"] .card .picture { grid-row: 1 / span 3; align-self: start; }
+.labs[data-show="list"] .card h3 { margin-top: 2px; font-size: 1.15rem; }
+.labs[data-show="list"] .card p { margin-top: 2px; }
+@media (min-width: 900px) {
+  .labs[data-show="list"] .card { grid-template-columns: 112px minmax(0, 300px) minmax(0, 1fr); align-items: center; }
+  .labs[data-show="list"] .card .picture { grid-row: 1; }
+  .labs[data-show="list"] .card .model { grid-column: 3; }
+}
+@media (max-width: 640px) {
+  .labs[data-show="medium"] .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 14px; }
+  .labs[data-show="medium"] .card h3 { font-size: 1.05rem; margin-top: 8px; }
+  .labs[data-show="medium"] .card p { display: none; }
+}
+.when { display: none; }
+.labs[data-by="updated"] .card { height: auto; }
+.labs[data-by="updated"] .when { display: block; margin-top: 4px; font-size: 14px; color: var(--soft); }
+.card .for { font-family: var(--sans); font-size: 13px; color: var(--soft); }
+
+/* --- the bottom of a page: related labs, and the other kits --- */
+.related { max-width: 1500px; margin: 0 auto; padding: 32px 0 40px; }
+.related h2 { padding: 0 var(--gutter); font-size: 1.5rem; }
+.related .grid { grid-template-columns: repeat(auto-fill, minmax(min(44%, 210px), 1fr)); gap: 22px clamp(14px, 2vw, 28px); padding-top: 18px; }
+.related .card h3 { font-size: 1.1rem; margin-top: 10px; }
+.related .card p, .related video { display: none; }
+.elsewhere { display: flex; flex-wrap: wrap; gap: 8px 32px; margin: 22px 0 0; padding: 0 var(--gutter); list-style: none; }
+.elsewhere span { color: var(--soft); }
+.kits { padding: 24px var(--gutter) 32px; border-top: 1px solid var(--line); font-size: 15px; }
+.kits nav, .kits p { display: flex; flex-wrap: wrap; align-items: baseline; gap: 10px 36px; max-width: calc(1500px - 2 * var(--gutter)); margin: 0 auto; }
+.kits ul { display: flex; flex-wrap: wrap; gap: 10px 28px; margin: 0; padding: 0; list-style: none; }
+.kits li span { color: var(--soft); }
+.kits b { font-weight: 500; color: var(--accent); }
+.kits p { margin-top: 14px; color: var(--soft); gap: 6px 24px; }
+@media (max-width: 640px) {
+  .kits ul { display: grid; width: 100%; gap: 0; }
+  .kits li { display: flex; justify-content: space-between; border-top: 1px solid var(--line); }
+  .kits li > :first-child { padding: 10px 0; }
+  .kits li > :last-child { padding: 10px 0; }
+}
+/* A still that comes in both styles. */
+[data-theme="dark"] .when-light, [data-theme="light"] .when-dark { display: none; }

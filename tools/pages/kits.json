@@ -1,0 +1,9 @@
+[
+ {"name": "QMKit", "subject": "Quantum mechanics", "site": "https://tonyxtyan.github.io/QMKit/", "code": "https://github.com/TonyXTYan/QMKit", "lab": "demo/*/"},
+ {"name": "SRKit", "subject": "Special relativity", "site": "https://tonyxtyan.github.io/SRKit/", "code": "https://github.com/TonyXTYan/SRKit", "lab": "lab/*/"},
+ {"name": "GRKit", "subject": "General relativity", "site": "https://tonyxtyan.github.io/GRKit/", "code": "https://github.com/TonyXTYan/GRKit", "lab": "lab/*/"},
+ {"name": "EMKit", "subject": "Electromagnetism", "site": "https://tonyxtyan.github.io/EMKit/", "code": "https://github.com/TonyXTYan/EMKit", "lab": "lab/*/"},
+ {"name": "ThermoKit", "subject": "Heat and statistical mechanics", "site": "https://tonyxtyan.github.io/ThermoKit/", "code": "https://github.com/TonyXTYan/ThermoKit", "lab": "#*"},
+ {"name": "CMKit", "subject": "Classical mechanics", "code": "https://github.com/TonyXTYan/CMKit", "lab": "lab/*/"},
+ {"name": "MathKit", "subject": "Mathematics", "code": "https://github.com/TonyXTYan/MathKit", "lab": "lab/*/"}
+]
