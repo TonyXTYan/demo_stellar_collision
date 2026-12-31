@@ -1,4 +1,6 @@
-# Stellar Collision Lab
+# Stellar collision
+
+**[Open the lab](https://tonyxtyan.github.io/demo_stellar_collision/)**
 
 Explore three stellar encounters, a compact remnant, a tracer model and a black hole merger.
 
@@ -8,9 +10,13 @@ sh build.sh && python3 -m http.server -d dist 8000
 ```
 Open http://localhost:8000. Tests and the solver build are in `AGENTS.md`. The three original panels run independently.
 
+The bar, the colours, the two styles (Modern and Academic) and the row of kits are the shared pages of the [Physics Kits](https://tonyxtyan.github.io/PhysicsKits/), kept in `tools/pages/`. The pictures keep a dark background in every style, because their colour scales start at black where there is no gas.
+
+**Copy a link** in the bar gives an address with the settings that differ from the usual ones, such as `?scenario=offaxis&right=photosphere&t=0.4`. `?look=academic` opens a page in the Academic style, and `?srkit=1` is described under the tracer toy.
+
 ### Binary merger rendering sandbox
 
-[Open the renderer](https://tonyxtyan.github.io/demo_stellar_collision/merger/) or [fly in GRKit](https://tonyxtyan.github.io/demo_GRKit_first_person/?scene=merger). The fourth tab provides a cockpit-free rendering view. Scrub the timeline or select Inspiral, Merger or Remnant. Use **I** for field of view, exposure, sampling, frequency shift and a clean PNG export. **Shift H** hides the controls. **H** opens the guide.
+[Open the renderer](https://tonyxtyan.github.io/demo_stellar_collision/merger/) or [fly in GRKit](https://tonyxtyan.github.io/demo_GRKit_first_person/?scene=merger). The merger page provides a cockpit-free rendering view. Scrub the timeline or select Inspiral, Merger or Remnant. Use **I** for field of view, exposure, sampling, frequency shift and a clean PNG export. **Shift H** hides the controls. **H** opens the guide.
 
 Reference playback uses WebGL 2 or WebGPU with precomputed ray maps. Live observers require WebGPU. The visualisation uses an approximate two-hole metric fitted to SXS:BBH:0305 and blends to a Kerr remnant. The phase label estimates the travel time from the centre. The Milky Way panorama is by Axel Mellinger, University of Potsdam, via Stellarium.
 

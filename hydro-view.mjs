@@ -334,7 +334,7 @@ export async function makeHydro(asked = {}) {
     sync();
     return sync;
   }
-  await loadScenario(manifest.default);
+  await loadScenario(viewState.scenario);
   return {
     label: 'Gas collision · SPH hydrodynamics',
     get description() { return replay.meta.summary; },
